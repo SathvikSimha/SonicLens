@@ -290,6 +290,7 @@ class TestAudioProcessingPipeline(unittest.TestCase):
             self.assertEqual(first.clap_mono_log_mel.shape[0], 64)
 
             summary = result.summary()
+            self.assertEqual(summary["recording_id"], "quad_44k")
             self.assertEqual(summary["multichannel_shape"][0], 4)
             self.assertEqual(summary["clap_mono_shape"][0], 1)
 
@@ -347,6 +348,20 @@ class TestAudioProcessingPipeline(unittest.TestCase):
             json_batch = pipeline.process_manifest(json_manifest)
             self.assertEqual(json_batch.succeeded, 2)
             self.assertEqual(json_batch.failed, 0)
+
+            # Test FSD50K clip_id manifest style
+            clip_id_manifest = root / "clip_id_manifest.csv"
+            with clip_id_manifest.open("w", encoding="utf-8", newline="") as f:
+                writer = csv.DictWriter(f, fieldnames=["clip_id", "primary_candidate_category"])
+                writer.writeheader()
+                writer.writerow({"clip_id": "clip_1", "primary_candidate_category": "Emergency Signals"})
+                writer.writerow({"clip_id": "clip_2", "primary_candidate_category": "Human Distress"})
+
+            clip_batch = pipeline.process_manifest(clip_id_manifest, base_dir=root)
+            self.assertEqual(clip_batch.succeeded, 2)
+            self.assertEqual(clip_batch.failed, 0)
+            self.assertEqual(clip_batch.results[0].recording_id, "clip_1")
+            self.assertEqual(clip_batch.results[1].recording_id, "clip_2")
 
 
 if __name__ == "__main__":

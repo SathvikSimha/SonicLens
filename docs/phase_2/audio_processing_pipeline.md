@@ -89,10 +89,10 @@ Run a single-file preprocessing check from PowerShell:
 E:\SonicLens\.venv\Scripts\python.exe -c "import json; from src.audio_processing import AudioProcessingPipeline; p = AudioProcessingPipeline(); res = p.process_file('path/to/sample.wav'); print(json.dumps(res.summary(), indent=2))"
 ```
 
-Run batch preprocessing on a directory or FSD50K pilot manifest (when available):
+Run batch preprocessing on the FSD50K pilot manifest:
 
 ```powershell
-E:\SonicLens\.venv\Scripts\python.exe -c "import json; from src.audio_processing import AudioProcessingPipeline; p = AudioProcessingPipeline(); batch = p.process_manifest('path/to/fsd50k_pilot_manifest.csv'); print(json.dumps(batch.summary(), indent=2))"
+E:\SonicLens\.venv\Scripts\python.exe -c "import json; from src.audio_processing import AudioProcessingPipeline; p = AudioProcessingPipeline(); batch = p.process_manifest('outputs/fsd50k_selection/pilot_manifest.csv', base_dir='data/raw/fsd50k_pilot'); print(json.dumps({k: v for k, v in batch.summary().items() if k != 'results'}, indent=2))"
 ```
 
 ---

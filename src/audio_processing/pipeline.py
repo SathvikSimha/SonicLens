@@ -163,10 +163,16 @@ class ProcessedAudioResult:
     clap_mono_audio: np.ndarray | None
     clap_sample_rate: int | None
     segments: list[SegmentFeatures] = field(default_factory=list)
+    recording_id: str | None = None
+
+    def __post_init__(self) -> None:
+        if self.recording_id is None:
+            self.recording_id = Path(self.file_path).stem
 
     def summary(self) -> dict[str, Any]:
         """Return a JSON-serializable summary of the processed recording."""
         return {
+            "recording_id": self.recording_id,
             "file_path": self.file_path,
             "original_metadata": self.original_metadata.to_dict(),
             "resampled_sample_rate": self.resampled_sample_rate,
@@ -245,7 +251,11 @@ class AudioProcessingPipeline:
                 f"config must be PipelineConfig, dict, or None (got {type(config).__name__})."
             )
 
-    def process_file(self, file_path: str | Path) -> ProcessedAudioResult:
+    def process_file(
+        self,
+        file_path: str | Path,
+        recording_id: str | None = None,
+    ) -> ProcessedAudioResult:
         """Run the full preprocessing pipeline on a single audio file.
 
         Preserves the original multichannel waveform at ``config.target_sr`` for
@@ -343,6 +353,7 @@ class AudioProcessingPipeline:
             clap_mono_audio=clap_mono,
             clap_sample_rate=clap_sr,
             segments=segment_features,
+            recording_id=recording_id or Path(loaded.file_path).stem,
         )
 
     def _extract_segment_stft(self, segment_audio_arr: np.ndarray) -> np.ndarray | None:
@@ -459,19 +470,26 @@ class AudioProcessingPipeline:
         path_column: str = "file_path",
         base_dir: str | Path | None = None,
         fail_fast: bool = False,
+        id_column: str = "clip_id",
+        audio_ext: str = ".wav",
     ) -> BatchProcessResult:
         """Process audio files listed in a CSV, JSON, or text manifest.
 
-        Prepared for dataset manifests (such as the 60 FSD50K pilot WAVs).
-        Relative paths are resolved against ``base_dir`` (or the manifest's
-        parent directory when ``base_dir`` is ``None``).
+        Supports manifests with an explicit ``path_column`` (e.g., ``file_path``)
+        as well as FSD50K-style CSV manifests containing ``id_column`` (e.g.,
+        ``clip_id``), resolving ``<clip_id><audio_ext>`` against ``base_dir``.
         """
         m_path = Path(manifest_path)
         if not m_path.exists() or not m_path.is_file():
             raise FileNotFoundError(f"Manifest file not found: {m_path}")
 
         root = Path(base_dir) if base_dir is not None else m_path.parent
-        raw_paths = _read_manifest_paths(m_path, path_column=path_column)
+        raw_paths = _read_manifest_paths(
+            m_path,
+            path_column=path_column,
+            id_column=id_column,
+            audio_ext=audio_ext,
+        )
         resolved_paths = [
             p if Path(p).is_absolute() else root / p for p in raw_paths
         ]
@@ -483,18 +501,31 @@ class AudioProcessingPipeline:
         return self.process_files(resolved_paths, fail_fast=fail_fast)
 
 
-def _read_manifest_paths(manifest_path: Path, path_column: str) -> list[str]:
+def _read_manifest_paths(
+    manifest_path: Path,
+    path_column: str,
+    id_column: str = "clip_id",
+    audio_ext: str = ".wav",
+) -> list[str]:
     """Read file paths from a CSV, JSON, or newline-delimited text manifest."""
     suffix = manifest_path.suffix.lower()
 
     if suffix == ".csv":
         with manifest_path.open("r", encoding="utf-8", newline="") as handle:
             reader = csv.DictReader(handle)
-            if reader.fieldnames is None or path_column not in reader.fieldnames:
-                raise ValueError(
-                    f"CSV manifest '{manifest_path}' missing required column '{path_column}'."
-                )
-            return [row[path_column].strip() for row in reader if row[path_column].strip()]
+            if reader.fieldnames is None:
+                raise ValueError(f"CSV manifest '{manifest_path}' has no header.")
+            if path_column in reader.fieldnames:
+                return [row[path_column].strip() for row in reader if row[path_column].strip()]
+            if id_column in reader.fieldnames:
+                return [
+                    f"{row[id_column].strip()}{audio_ext}"
+                    for row in reader
+                    if row[id_column].strip()
+                ]
+            raise ValueError(
+                f"CSV manifest '{manifest_path}' missing required column '{path_column}' or '{id_column}'."
+            )
 
     if suffix == ".json":
         with manifest_path.open("r", encoding="utf-8") as handle:
