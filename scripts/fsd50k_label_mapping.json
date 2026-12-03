@@ -1,0 +1,64 @@
+{
+  "description": "Configurable FSD50K-to-SonicLens candidate category mapping for Phase 2 metadata selection. Broad/ambiguous labels (e.g., Water, Human_voice, Liquid, Speech, Vehicle) and domestic sounds are intentionally excluded.",
+  "categories": {
+    "Human Distress": [
+      "Screaming",
+      "Shout",
+      "Yell",
+      "Crying_and_sobbing",
+      "Gasp"
+    ],
+    "Emergency Signals": [
+      "Siren",
+      "Alarm"
+    ],
+    "Explosions and Impacts": [
+      "Explosion",
+      "Boom",
+      "Crushing",
+      "Shatter",
+      "Crack",
+      "Slam",
+      "Thump_and_thud"
+    ],
+    "Water-related Events": [
+      "Stream",
+      "Waves_and_surf",
+      "Ocean",
+      "Splash_and_splatter",
+      "Gurgling"
+    ],
+    "Weather Events": [
+      "Thunder",
+      "Thunderstorm",
+      "Wind",
+      "Rain",
+      "Raindrop"
+    ],
+    "Rescue and Machinery": [
+      "Drill",
+      "Sawing",
+      "Hammer",
+      "Power_tool",
+      "Tools",
+      "Aircraft",
+      "Fixed-wing_aircraft_and_airplane",
+      "Engine",
+      "Engine_starting",
+      "Accelerating_and_revving_and_vroom"
+    ]
+  },
+  "excluded_broad_labels_note": [
+    "Water",
+    "Liquid",
+    "Human_voice",
+    "Speech",
+    "Male_speech_and_man_speaking",
+    "Female_speech_and_woman_speaking",
+    "Child_speech_and_kid_speaking",
+    "Crowd",
+    "Chatter",
+    "Vehicle",
+    "Fire"
+  ]
+}

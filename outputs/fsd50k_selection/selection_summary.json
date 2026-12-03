@@ -1,0 +1,930 @@
+{
+  "mapping": {
+    "mapping_file": "scripts\\fsd50k_label_mapping.json",
+    "total_vocabulary_labels": 200,
+    "mapped_vocabulary_labels_count": 34,
+    "unmapped_vocabulary_labels_count": 166,
+    "unmapped_vocabulary_labels": [
+      "Accordion",
+      "Acoustic_guitar",
+      "Animal",
+      "Applause",
+      "Bark",
+      "Bass_drum",
+      "Bass_guitar",
+      "Bathtub_(filling_or_washing)",
+      "Bell",
+      "Bicycle",
+      "Bicycle_bell",
+      "Bird",
+      "Bird_vocalization_and_bird_call_and_bird_song",
+      "Boat_and_Water_vehicle",
+      "Boiling",
+      "Bowed_string_instrument",
+      "Brass_instrument",
+      "Breathing",
+      "Burping_and_eructation",
+      "Bus",
+      "Buzz",
+      "Camera",
+      "Car",
+      "Car_passing_by",
+      "Cat",
+      "Chatter",
+      "Cheering",
+      "Chewing_and_mastication",
+      "Chicken_and_rooster",
+      "Child_speech_and_kid_speaking",
+      "Chime",
+      "Chink_and_clink",
+      "Chirp_and_tweet",
+      "Chuckle_and_chortle",
+      "Church_bell",
+      "Clapping",
+      "Clock",
+      "Coin_(dropping)",
+      "Computer_keyboard",
+      "Conversation",
+      "Cough",
+      "Cowbell",
+      "Crackle",
+      "Crash_cymbal",
+      "Cricket",
+      "Crow",
+      "Crowd",
+      "Crumpling_and_crinkling",
+      "Cupboard_open_or_close",
+      "Cutlery_and_silverware",
+      "Cymbal",
+      "Dishes_and_pots_and_pans",
+      "Dog",
+      "Domestic_animals_and_pets",
+      "Domestic_sounds_and_home_sounds",
+      "Door",
+      "Doorbell",
+      "Drawer_open_or_close",
+      "Drip",
+      "Drum",
+      "Drum_kit",
+      "Electric_guitar",
+      "Fart",
+      "Female_singing",
+      "Female_speech_and_woman_speaking",
+      "Fill_(with_liquid)",
+      "Finger_snapping",
+      "Fire",
+      "Fireworks",
+      "Fowl",
+      "Frog",
+      "Frying_(food)",
+      "Giggle",
+      "Glass",
+      "Glockenspiel",
+      "Gong",
+      "Growling",
+      "Guitar",
+      "Gull_and_seagull",
+      "Gunshot_and_gunfire",
+      "Hands",
+      "Harmonica",
+      "Harp",
+      "Hi-hat",
+      "Hiss",
+      "Human_group_actions",
+      "Human_voice",
+      "Idling",
+      "Insect",
+      "Keyboard_(musical)",
+      "Keys_jangling",
+      "Knock",
+      "Laughter",
+      "Liquid",
+      "Livestock_and_farm_animals_and_working_animals",
+      "Male_singing",
+      "Male_speech_and_man_speaking",
+      "Mallet_percussion",
+      "Marimba_and_xylophone",
+      "Mechanical_fan",
+      "Mechanisms",
+      "Meow",
+      "Microwave_oven",
+      "Motor_vehicle_(road)",
+      "Motorcycle",
+      "Music",
+      "Musical_instrument",
+      "Organ",
+      "Packing_tape_and_duct_tape",
+      "Percussion",
+      "Piano",
+      "Plucked_string_instrument",
+      "Pour",
+      "Printer",
+      "Purr",
+      "Race_car_and_auto_racing",
+      "Rail_transport",
+      "Ratchet_and_pawl",
+      "Rattle",
+      "Rattle_(instrument)",
+      "Respiratory_sounds",
+      "Ringtone",
+      "Run",
+      "Scissors",
+      "Scratching_(performance_technique)",
+      "Screech",
+      "Sigh",
+      "Singing",
+      "Sink_(filling_or_washing)",
+      "Skateboard",
+      "Sliding_door",
+      "Snare_drum",
+      "Sneeze",
+      "Speech",
+      "Speech_synthesizer",
+      "Squeak",
+      "Strum",
+      "Subway_and_metro_and_underground",
+      "Tabla",
+      "Tambourine",
+      "Tap",
+      "Tearing",
+      "Telephone",
+      "Tick",
+      "Tick-tock",
+      "Toilet_flush",
+      "Traffic_noise_and_roadway_noise",
+      "Train",
+      "Trickle_and_dribble",
+      "Truck",
+      "Trumpet",
+      "Typewriter",
+      "Typing",
+      "Vehicle",
+      "Vehicle_horn_and_car_horn_and_honking",
+      "Walk_and_footsteps",
+      "Water",
+      "Water_tap_and_faucet",
+      "Whispering",
+      "Whoosh_and_swoosh_and_swish",
+      "Wild_animals",
+      "Wind_chime",
+      "Wind_instrument_and_woodwind_instrument",
+      "Wood",
+      "Writing",
+      "Zipper_(clothing)"
+    ],
+    "category_to_labels": {
+      "Human Distress": [
+        "Screaming",
+        "Shout",
+        "Yell",
+        "Crying_and_sobbing",
+        "Gasp"
+      ],
+      "Emergency Signals": [
+        "Siren",
+        "Alarm"
+      ],
+      "Explosions and Impacts": [
+        "Explosion",
+        "Boom",
+        "Crushing",
+        "Shatter",
+        "Crack",
+        "Slam",
+        "Thump_and_thud"
+      ],
+      "Water-related Events": [
+        "Stream",
+        "Waves_and_surf",
+        "Ocean",
+        "Splash_and_splatter",
+        "Gurgling"
+      ],
+      "Weather Events": [
+        "Thunder",
+        "Thunderstorm",
+        "Wind",
+        "Rain",
+        "Raindrop"
+      ],
+      "Rescue and Machinery": [
+        "Drill",
+        "Sawing",
+        "Hammer",
+        "Power_tool",
+        "Tools",
+        "Aircraft",
+        "Fixed-wing_aircraft_and_airplane",
+        "Engine",
+        "Engine_starting",
+        "Accelerating_and_revving_and_vroom"
+      ]
+    }
+  },
+  "dev": {
+    "csv_path": "data\\metadata\\fsd50k\\ground_truth\\dev.csv",
+    "total_clips": 40966,
+    "unique_clip_ids": 40966,
+    "duplicate_ids_count": 0,
+    "duplicate_ids": [],
+    "missing_json_metadata_count": 0,
+    "missing_json_metadata_ids": [],
+    "official_split_distribution": {
+      "train": 36796,
+      "val": 4170
+    },
+    "total_candidate_clips": 8055,
+    "candidate_clips_per_category": {
+      "Human Distress": 600,
+      "Emergency Signals": 1280,
+      "Explosions and Impacts": 2433,
+      "Water-related Events": 935,
+      "Weather Events": 1087,
+      "Rescue and Machinery": 1780
+    },
+    "unmapped_labels_observed_count": 166,
+    "unmapped_labels_observed": {
+      "Music": 12767,
+      "Musical_instrument": 12763,
+      "Domestic_sounds_and_home_sounds": 4711,
+      "Human_voice": 4020,
+      "Animal": 3275,
+      "Percussion": 3152,
+      "Vehicle": 2680,
+      "Wind_instrument_and_woodwind_instrument": 2548,
+      "Bowed_string_instrument": 1924,
+      "Plucked_string_instrument": 1916,
+      "Guitar": 1821,
+      "Wild_animals": 1641,
+      "Speech": 1469,
+      "Keyboard_(musical)": 1428,
+      "Motor_vehicle_(road)": 1399,
+      "Water": 1360,
+      "Drum": 1204,
+      "Bird": 1189,
+      "Liquid": 1125,
+      "Mechanisms": 1073,
+      "Door": 1056,
+      "Domestic_animals_and_pets": 1054,
+      "Glass": 974,
+      "Brass_instrument": 949,
+      "Laughter": 933,
+      "Respiratory_sounds": 822,
+      "Bell": 798,
+      "Human_group_actions": 792,
+      "Piano": 779,
+      "Dog": 752,
+      "Snare_drum": 741,
+      "Car": 673,
+      "Cymbal": 669,
+      "Rail_transport": 637,
+      "Trumpet": 581,
+      "Hands": 573,
+      "Acoustic_guitar": 538,
+      "Fart": 533,
+      "Singing": 523,
+      "Telephone": 520,
+      "Livestock_and_farm_animals_and_working_animals": 515,
+      "Electric_guitar": 506,
+      "Bird_vocalization_and_bird_call_and_bird_song": 502,
+      "Hi-hat": 458,
+      "Coin_(dropping)": 437,
+      "Breathing": 431,
+      "Bark": 414,
+      "Fireworks": 402,
+      "Applause": 400,
+      "Female_speech_and_woman_speaking": 393,
+      "Male_speech_and_man_speaking": 391,
+      "Squeak": 389,
+      "Fire": 385,
+      "Insect": 383,
+      "Clapping": 378,
+      "Walk_and_footsteps": 377,
+      "Gunshot_and_gunfire": 348,
+      "Drum_kit": 341,
+      "Train": 338,
+      "Dishes_and_pots_and_pans": 330,
+      "Bass_guitar": 322,
+      "Organ": 313,
+      "Subway_and_metro_and_underground": 305,
+      "Cat": 303,
+      "Camera": 300,
+      "Sink_(filling_or_washing)": 292,
+      "Zipper_(clothing)": 291,
+      "Mallet_percussion": 287,
+      "Wood": 285,
+      "Typing": 284,
+      "Crowd": 282,
+      "Water_tap_and_faucet": 280,
+      "Cough": 279,
+      "Tearing": 276,
+      "Cutlery_and_silverware": 274,
+      "Whoosh_and_swoosh_and_swish": 272,
+      "Knock": 270,
+      "Chink_and_clink": 265,
+      "Writing": 255,
+      "Rattle_(instrument)": 253,
+      "Clock": 252,
+      "Tap": 248,
+      "Run": 241,
+      "Drip": 232,
+      "Tambourine": 229,
+      "Scratching_(performance_technique)": 228,
+      "Fowl": 224,
+      "Bus": 223,
+      "Bass_drum": 220,
+      "Crackle": 220,
+      "Burping_and_eructation": 219,
+      "Cheering": 217,
+      "Crash_cymbal": 214,
+      "Bicycle": 211,
+      "Toilet_flush": 206,
+      "Gong": 206,
+      "Crumpling_and_crinkling": 201,
+      "Sliding_door": 196,
+      "Chirp_and_tweet": 194,
+      "Chewing_and_mastication": 181,
+      "Harp": 177,
+      "Strum": 176,
+      "Cricket": 176,
+      "Rattle": 173,
+      "Meow": 172,
+      "Cowbell": 172,
+      "Marimba_and_xylophone": 171,
+      "Motorcycle": 170,
+      "Whispering": 170,
+      "Keys_jangling": 169,
+      "Chime": 166,
+      "Harmonica": 165,
+      "Hiss": 164,
+      "Child_speech_and_kid_speaking": 158,
+      "Pour": 154,
+      "Traffic_noise_and_roadway_noise": 152,
+      "Drawer_open_or_close": 151,
+      "Trickle_and_dribble": 150,
+      "Bathtub_(filling_or_washing)": 149,
+      "Microwave_oven": 140,
+      "Chicken_and_rooster": 138,
+      "Female_singing": 137,
+      "Finger_snapping": 132,
+      "Computer_keyboard": 130,
+      "Car_passing_by": 126,
+      "Vehicle_horn_and_car_horn_and_honking": 115,
+      "Truck": 110,
+      "Idling": 107,
+      "Doorbell": 107,
+      "Boat_and_Water_vehicle": 106,
+      "Scissors": 106,
+      "Giggle": 104,
+      "Printer": 100,
+      "Cupboard_open_or_close": 98,
+      "Ringtone": 97,
+      "Tick-tock": 96,
+      "Fill_(with_liquid)": 90,
+      "Screech": 86,
+      "Skateboard": 83,
+      "Church_bell": 81,
+      "Male_singing": 80,
+      "Buzz": 80,
+      "Crow": 75,
+      "Sigh": 75,
+      "Bicycle_bell": 73,
+      "Growling": 72,
+      "Race_car_and_auto_racing": 72,
+      "Gull_and_seagull": 72,
+      "Frog": 72,
+      "Packing_tape_and_duct_tape": 70,
+      "Purr": 68,
+      "Chatter": 67,
+      "Frying_(food)": 66,
+      "Wind_chime": 66,
+      "Conversation": 65,
+      "Boiling": 65,
+      "Sneeze": 64,
+      "Mechanical_fan": 64,
+      "Speech_synthesizer": 59,
+      "Chuckle_and_chortle": 59,
+      "Ratchet_and_pawl": 57,
+      "Glockenspiel": 56,
+      "Tick": 52,
+      "Tabla": 52,
+      "Accordion": 52,
+      "Typewriter": 51
+    },
+    "unknown_labels_not_in_vocab": [],
+    "licence_distribution": {
+      "http://creativecommons.org/licenses/by/3.0/": 20017,
+      "http://creativecommons.org/publicdomain/zero/1.0/": 14959,
+      "http://creativecommons.org/licenses/by-nc/3.0/": 4616,
+      "http://creativecommons.org/licenses/sampling+/1.0/": 1374
+    }
+  },
+  "eval": {
+    "csv_path": "data\\metadata\\fsd50k\\ground_truth\\eval.csv",
+    "total_clips": 10231,
+    "unique_clip_ids": 10231,
+    "duplicate_ids_count": 0,
+    "duplicate_ids": [],
+    "missing_json_metadata_count": 0,
+    "missing_json_metadata_ids": [],
+    "official_split_distribution": {
+      "eval": 10231
+    },
+    "total_candidate_clips": 3114,
+    "candidate_clips_per_category": {
+      "Human Distress": 370,
+      "Emergency Signals": 584,
+      "Explosions and Impacts": 832,
+      "Water-related Events": 396,
+      "Weather Events": 347,
+      "Rescue and Machinery": 783
+    },
+    "unmapped_labels_observed_count": 166,
+    "unmapped_labels_observed": {
+      "Music": 1972,
+      "Domestic_sounds_and_home_sounds": 1947,
+      "Musical_instrument": 1940,
+      "Human_voice": 1633,
+      "Animal": 1082,
+      "Vehicle": 1030,
+      "Percussion": 825,
+      "Speech": 785,
+      "Wild_animals": 751,
+      "Human_group_actions": 631,
+      "Motor_vehicle_(road)": 587,
+      "Water": 565,
+      "Bird": 540,
+      "Liquid": 476,
+      "Male_speech_and_man_speaking": 467,
+      "Door": 466,
+      "Mechanisms": 461,
+      "Bird_vocalization_and_bird_call_and_bird_song": 459,
+      "Plucked_string_instrument": 434,
+      "Guitar": 411,
+      "Chatter": 387,
+      "Bell": 386,
+      "Respiratory_sounds": 380,
+      "Keyboard_(musical)": 376,
+      "Chirp_and_tweet": 354,
+      "Car": 326,
+      "Domestic_animals_and_pets": 311,
+      "Drum": 310,
+      "Hands": 297,
+      "Glass": 267,
+      "Laughter": 253,
+      "Female_speech_and_woman_speaking": 247,
+      "Cymbal": 234,
+      "Breathing": 227,
+      "Squeak": 217,
+      "Insect": 215,
+      "Walk_and_footsteps": 203,
+      "Rail_transport": 199,
+      "Singing": 194,
+      "Clapping": 188,
+      "Electric_guitar": 181,
+      "Dog": 178,
+      "Water_tap_and_faucet": 178,
+      "Pour": 169,
+      "Chink_and_clink": 168,
+      "Telephone": 165,
+      "Trickle_and_dribble": 154,
+      "Crowd": 153,
+      "Applause": 150,
+      "Dishes_and_pots_and_pans": 149,
+      "Wood": 147,
+      "Hi-hat": 146,
+      "Typing": 146,
+      "Snare_drum": 145,
+      "Mallet_percussion": 140,
+      "Bowed_string_instrument": 140,
+      "Tap": 136,
+      "Gunshot_and_gunfire": 134,
+      "Acoustic_guitar": 134,
+      "Cat": 132,
+      "Rattle": 127,
+      "Traffic_noise_and_roadway_noise": 127,
+      "Cutlery_and_silverware": 126,
+      "Hiss": 125,
+      "Fire": 124,
+      "Bark": 122,
+      "Livestock_and_farm_animals_and_working_animals": 120,
+      "Bass_drum": 119,
+      "Sink_(filling_or_washing)": 115,
+      "Train": 111,
+      "Tearing": 110,
+      "Cheering": 109,
+      "Crackle": 107,
+      "Idling": 106,
+      "Car_passing_by": 106,
+      "Cough": 106,
+      "Wind_instrument_and_woodwind_instrument": 105,
+      "Zipper_(clothing)": 104,
+      "Knock": 103,
+      "Chime": 102,
+      "Cricket": 100,
+      "Bicycle": 100,
+      "Whoosh_and_swoosh_and_swish": 100,
+      "Drip": 99,
+      "Sliding_door": 99,
+      "Child_speech_and_kid_speaking": 97,
+      "Fart": 97,
+      "Clock": 97,
+      "Computer_keyboard": 93,
+      "Coin_(dropping)": 92,
+      "Burping_and_eructation": 92,
+      "Run": 91,
+      "Crumpling_and_crinkling": 90,
+      "Writing": 88,
+      "Glockenspiel": 87,
+      "Brass_instrument": 86,
+      "Giggle": 84,
+      "Keys_jangling": 82,
+      "Subway_and_metro_and_underground": 82,
+      "Scratching_(performance_technique)": 81,
+      "Motorcycle": 80,
+      "Bass_guitar": 78,
+      "Meow": 78,
+      "Buzz": 76,
+      "Piano": 76,
+      "Camera": 76,
+      "Whispering": 75,
+      "Chewing_and_mastication": 75,
+      "Tick-tock": 74,
+      "Toilet_flush": 73,
+      "Gong": 72,
+      "Ringtone": 72,
+      "Crash_cymbal": 71,
+      "Tambourine": 71,
+      "Male_singing": 70,
+      "Female_singing": 70,
+      "Drawer_open_or_close": 69,
+      "Screech": 68,
+      "Vehicle_horn_and_car_horn_and_honking": 68,
+      "Fireworks": 67,
+      "Finger_snapping": 67,
+      "Microwave_oven": 66,
+      "Rattle_(instrument)": 64,
+      "Printer": 63,
+      "Cowbell": 63,
+      "Bus": 62,
+      "Conversation": 61,
+      "Sneeze": 61,
+      "Sigh": 61,
+      "Speech_synthesizer": 61,
+      "Drum_kit": 60,
+      "Church_bell": 60,
+      "Packing_tape_and_duct_tape": 60,
+      "Purr": 60,
+      "Scissors": 59,
+      "Fill_(with_liquid)": 58,
+      "Harmonica": 58,
+      "Strum": 57,
+      "Tick": 57,
+      "Frying_(food)": 57,
+      "Fowl": 57,
+      "Harp": 57,
+      "Bicycle_bell": 56,
+      "Trumpet": 56,
+      "Mechanical_fan": 55,
+      "Bathtub_(filling_or_washing)": 55,
+      "Cupboard_open_or_close": 55,
+      "Ratchet_and_pawl": 54,
+      "Wind_chime": 53,
+      "Chuckle_and_chortle": 52,
+      "Skateboard": 52,
+      "Growling": 51,
+      "Race_car_and_auto_racing": 51,
+      "Typewriter": 51,
+      "Accordion": 50,
+      "Tabla": 45,
+      "Truck": 44,
+      "Marimba_and_xylophone": 39,
+      "Frog": 38,
+      "Boiling": 37,
+      "Doorbell": 37,
+      "Crow": 36,
+      "Chicken_and_rooster": 35,
+      "Organ": 35,
+      "Boat_and_Water_vehicle": 33,
+      "Gull_and_seagull": 32
+    },
+    "unknown_labels_not_in_vocab": [],
+    "licence_distribution": {
+      "http://creativecommons.org/publicdomain/zero/1.0/": 4914,
+      "http://creativecommons.org/licenses/by/3.0/": 3489,
+      "http://creativecommons.org/licenses/by-nc/3.0/": 1425,
+      "http://creativecommons.org/licenses/sampling+/1.0/": 403
+    }
+  },
+  "candidate_licences": {
+    "dev": {
+      "total_candidate_clips": 8055,
+      "overall": {
+        "http://creativecommons.org/licenses/by/3.0/": {
+          "count": 3503,
+          "percentage": 43.49
+        },
+        "http://creativecommons.org/publicdomain/zero/1.0/": {
+          "count": 3473,
+          "percentage": 43.12
+        },
+        "http://creativecommons.org/licenses/by-nc/3.0/": {
+          "count": 853,
+          "percentage": 10.59
+        },
+        "http://creativecommons.org/licenses/sampling+/1.0/": {
+          "count": 226,
+          "percentage": 2.81
+        }
+      },
+      "by_category": {
+        "Human Distress": {
+          "total_clips": 600,
+          "licences": {
+            "http://creativecommons.org/licenses/by/3.0/": {
+              "count": 327,
+              "percentage": 54.5
+            },
+            "http://creativecommons.org/publicdomain/zero/1.0/": {
+              "count": 192,
+              "percentage": 32.0
+            },
+            "http://creativecommons.org/licenses/by-nc/3.0/": {
+              "count": 69,
+              "percentage": 11.5
+            },
+            "http://creativecommons.org/licenses/sampling+/1.0/": {
+              "count": 12,
+              "percentage": 2.0
+            }
+          }
+        },
+        "Emergency Signals": {
+          "total_clips": 1280,
+          "licences": {
+            "http://creativecommons.org/licenses/by/3.0/": {
+              "count": 557,
+              "percentage": 43.52
+            },
+            "http://creativecommons.org/publicdomain/zero/1.0/": {
+              "count": 557,
+              "percentage": 43.52
+            },
+            "http://creativecommons.org/licenses/by-nc/3.0/": {
+              "count": 118,
+              "percentage": 9.22
+            },
+            "http://creativecommons.org/licenses/sampling+/1.0/": {
+              "count": 48,
+              "percentage": 3.75
+            }
+          }
+        },
+        "Explosions and Impacts": {
+          "total_clips": 2433,
+          "licences": {
+            "http://creativecommons.org/publicdomain/zero/1.0/": {
+              "count": 1108,
+              "percentage": 45.54
+            },
+            "http://creativecommons.org/licenses/by/3.0/": {
+              "count": 1065,
+              "percentage": 43.77
+            },
+            "http://creativecommons.org/licenses/by-nc/3.0/": {
+              "count": 219,
+              "percentage": 9.0
+            },
+            "http://creativecommons.org/licenses/sampling+/1.0/": {
+              "count": 41,
+              "percentage": 1.69
+            }
+          }
+        },
+        "Water-related Events": {
+          "total_clips": 935,
+          "licences": {
+            "http://creativecommons.org/licenses/by/3.0/": {
+              "count": 439,
+              "percentage": 46.95
+            },
+            "http://creativecommons.org/publicdomain/zero/1.0/": {
+              "count": 364,
+              "percentage": 38.93
+            },
+            "http://creativecommons.org/licenses/by-nc/3.0/": {
+              "count": 110,
+              "percentage": 11.76
+            },
+            "http://creativecommons.org/licenses/sampling+/1.0/": {
+              "count": 22,
+              "percentage": 2.35
+            }
+          }
+        },
+        "Weather Events": {
+          "total_clips": 1087,
+          "licences": {
+            "http://creativecommons.org/licenses/by/3.0/": {
+              "count": 495,
+              "percentage": 45.54
+            },
+            "http://creativecommons.org/publicdomain/zero/1.0/": {
+              "count": 462,
+              "percentage": 42.5
+            },
+            "http://creativecommons.org/licenses/by-nc/3.0/": {
+              "count": 110,
+              "percentage": 10.12
+            },
+            "http://creativecommons.org/licenses/sampling+/1.0/": {
+              "count": 20,
+              "percentage": 1.84
+            }
+          }
+        },
+        "Rescue and Machinery": {
+          "total_clips": 1780,
+          "licences": {
+            "http://creativecommons.org/publicdomain/zero/1.0/": {
+              "count": 817,
+              "percentage": 45.9
+            },
+            "http://creativecommons.org/licenses/by/3.0/": {
+              "count": 644,
+              "percentage": 36.18
+            },
+            "http://creativecommons.org/licenses/by-nc/3.0/": {
+              "count": 234,
+              "percentage": 13.15
+            },
+            "http://creativecommons.org/licenses/sampling+/1.0/": {
+              "count": 85,
+              "percentage": 4.78
+            }
+          }
+        }
+      },
+      "missing_or_unrecognised_count": 0,
+      "missing_or_unrecognised_clips": []
+    },
+    "eval": {
+      "total_candidate_clips": 3114,
+      "overall": {
+        "http://creativecommons.org/publicdomain/zero/1.0/": {
+          "count": 1551,
+          "percentage": 49.81
+        },
+        "http://creativecommons.org/licenses/by/3.0/": {
+          "count": 1096,
+          "percentage": 35.2
+        },
+        "http://creativecommons.org/licenses/by-nc/3.0/": {
+          "count": 390,
+          "percentage": 12.52
+        },
+        "http://creativecommons.org/licenses/sampling+/1.0/": {
+          "count": 77,
+          "percentage": 2.47
+        }
+      },
+      "by_category": {
+        "Human Distress": {
+          "total_clips": 370,
+          "licences": {
+            "http://creativecommons.org/publicdomain/zero/1.0/": {
+              "count": 198,
+              "percentage": 53.51
+            },
+            "http://creativecommons.org/licenses/by/3.0/": {
+              "count": 126,
+              "percentage": 34.05
+            },
+            "http://creativecommons.org/licenses/by-nc/3.0/": {
+              "count": 38,
+              "percentage": 10.27
+            },
+            "http://creativecommons.org/licenses/sampling+/1.0/": {
+              "count": 8,
+              "percentage": 2.16
+            }
+          }
+        },
+        "Emergency Signals": {
+          "total_clips": 584,
+          "licences": {
+            "http://creativecommons.org/publicdomain/zero/1.0/": {
+              "count": 293,
+              "percentage": 50.17
+            },
+            "http://creativecommons.org/licenses/by/3.0/": {
+              "count": 187,
+              "percentage": 32.02
+            },
+            "http://creativecommons.org/licenses/by-nc/3.0/": {
+              "count": 91,
+              "percentage": 15.58
+            },
+            "http://creativecommons.org/licenses/sampling+/1.0/": {
+              "count": 13,
+              "percentage": 2.23
+            }
+          }
+        },
+        "Explosions and Impacts": {
+          "total_clips": 832,
+          "licences": {
+            "http://creativecommons.org/publicdomain/zero/1.0/": {
+              "count": 413,
+              "percentage": 49.64
+            },
+            "http://creativecommons.org/licenses/by/3.0/": {
+              "count": 283,
+              "percentage": 34.01
+            },
+            "http://creativecommons.org/licenses/by-nc/3.0/": {
+              "count": 112,
+              "percentage": 13.46
+            },
+            "http://creativecommons.org/licenses/sampling+/1.0/": {
+              "count": 24,
+              "percentage": 2.88
+            }
+          }
+        },
+        "Water-related Events": {
+          "total_clips": 396,
+          "licences": {
+            "http://creativecommons.org/publicdomain/zero/1.0/": {
+              "count": 192,
+              "percentage": 48.48
+            },
+            "http://creativecommons.org/licenses/by/3.0/": {
+              "count": 158,
+              "percentage": 39.9
+            },
+            "http://creativecommons.org/licenses/by-nc/3.0/": {
+              "count": 35,
+              "percentage": 8.84
+            },
+            "http://creativecommons.org/licenses/sampling+/1.0/": {
+              "count": 11,
+              "percentage": 2.78
+            }
+          }
+        },
+        "Weather Events": {
+          "total_clips": 347,
+          "licences": {
+            "http://creativecommons.org/publicdomain/zero/1.0/": {
+              "count": 176,
+              "percentage": 50.72
+            },
+            "http://creativecommons.org/licenses/by/3.0/": {
+              "count": 142,
+              "percentage": 40.92
+            },
+            "http://creativecommons.org/licenses/by-nc/3.0/": {
+              "count": 27,
+              "percentage": 7.78
+            },
+            "http://creativecommons.org/licenses/sampling+/1.0/": {
+              "count": 2,
+              "percentage": 0.58
+            }
+          }
+        },
+        "Rescue and Machinery": {
+          "total_clips": 783,
+          "licences": {
+            "http://creativecommons.org/publicdomain/zero/1.0/": {
+              "count": 375,
+              "percentage": 47.89
+            },
+            "http://creativecommons.org/licenses/by/3.0/": {
+              "count": 283,
+              "percentage": 36.14
+            },
+            "http://creativecommons.org/licenses/by-nc/3.0/": {
+              "count": 104,
+              "percentage": 13.28
+            },
+            "http://creativecommons.org/licenses/sampling+/1.0/": {
+              "count": 21,
+              "percentage": 2.68
+            }
+          }
+        }
+      },
+      "missing_or_unrecognised_count": 0,
+      "missing_or_unrecognised_clips": []
+    }
+  },
+  "validation": {
+    "status": "PASSED",
+    "dev_manifest_rows": 8055,
+    "eval_manifest_rows": 3114,
+    "dev_eval_overlap_count": 0,
+    "errors": []
+  }
+}
