@@ -1,55 +1,50 @@
 # SonicLens — CLAP Module
 
-> **Status:** Phase 1 — Research Complete; **Implementation is Future Work**
+> **Status:** Phase 2 — Configurable CLAP Inference Module Implemented (Mock-Tested)
 >
-> **Important:** No CLAP inference, checkpoint loading, or model integration is implemented in Phase 1. Only this documentation and `__init__.py` exist at this stage.
+> **Important:** `import src.clap` does **not** require `laion_clap` or `torch` to be installed. Those dependencies are only imported lazily when real checkpoint inference is invoked.
 
 ---
 
-## Responsibility (Planned)
+## Responsibility
 
-In future phases, this module will integrate **Contrastive Language-Audio Pretraining (CLAP)** — specifically targeting `LAION-CLAP` — for semantic disaster-audio classification:
+This module implements **Contrastive Language-Audio Pretraining (CLAP)** integration targeting `LAION-CLAP` for semantic disaster-audio classification in SonicLens:
 
-- **Checkpoint & model management** — Load a selected pretrained CLAP checkpoint with matching architecture flags (e.g., `enable_fusion`, `amodel`).
-- **Audio encoding** — Encode preprocessed **mono** audio segments (e.g., 48 kHz as expected by LAION-CLAP) into normalised audio embeddings.
-- **Text encoding** — Encode curated disaster-related text descriptions into normalised text embeddings.
-- **Similarity matching** — Compute cosine similarity between audio and text embeddings to rank candidate disaster sound descriptions.
-- **Prompt management** — Maintain and version candidate disaster-response text prompts.
+- **Checkpoint & model management (`model.py`)** — `CLAPConfig`, `CHECKPOINT_REGISTRY`, and `CLAPModelWrapper` with lazy `laion_clap.CLAP_Module` loading and dependency injection for unit testing.
+- **Audio & text encoding (`encoder.py`)** — `CLAPEncoder` enforcing **mono 48,000 Hz** audio validation and L2-normalized embedding generation.
+- **Disaster prompt taxonomy (`prompts.py`)** — Structured candidate descriptions across the 6 SonicLens disaster categories (`Human Distress`, `Emergency Signals`, `Explosions and Impacts`, `Water-related Events`, `Weather Events`, `Rescue and Machinery`) plus optional `Non-Disaster Ambient` competing prompts.
+- **Cosine-similarity inference & ranking (`inference.py`)** — `CLAPPredictor`, `CLAPInferenceResult`, category-level ranking (`max` or `mean` aggregation), and `evaluate_pilot_manifest(...)` for FSD50K pilot evaluation.
+- **Shared validation & math (`utils.py`)** — `l2_normalize`, `cosine_similarity_matrix`, `validate_mono_audio`, and `load_mono_audio`.
 
 ---
 
-## Planned Interface (Not Yet Implemented)
+## Module Structure
 
 ```
-clap/
-├── __init__.py        ← Package marker (exists)
+src/clap/
+├── __init__.py        ← Public API exports (torch/laion_clap-free import)
 ├── README.md          ← Module documentation (this file)
-├── model.py           ← Planned: CLAP model loading and inference
-├── encoder.py         ← Planned: Audio and text encoding wrappers
-├── prompts.py         ← Planned: Disaster-related text prompt definitions
-└── utils.py           ← Planned: Shared similarity and validation utilities
+├── prompts.py         ← Disaster-audio descriptions & category mappings
+├── model.py           ← CLAPConfig, CHECKPOINT_REGISTRY, lazy CLAPModelWrapper
+├── encoder.py         ← Mono 48 kHz audio & text encoding wrappers
+├── inference.py       ← Cosine similarity, category ranking, pilot evaluation
+└── utils.py           ← L2 normalization, similarity matrix, audio validation
 ```
 
 ---
 
-## Input & Compatibility Requirements (From Phase 1 Research)
+## Input & Compatibility Requirements
 
-- **Channel format:** LAION-CLAP expects **mono** audio. Because SonicLens also uses **SELD** (which requires multichannel spatial audio), this module must consume a **separate mono derivative** rather than irreversibly downmixing the original multichannel recording.
-- **Sample rate:** The documented LAION-CLAP workflow uses **48,000 Hz (48 kHz)** audio. However, the selected checkpoint's exact input requirements (sample rate, duration limit, and `enable_fusion` setting) must be verified before preprocessing.
-- **Limitations:** CLAP cosine similarity scores are not calibrated probabilities and do not provide event timestamps or spatial direction of arrival (DOA); SELD remains a separate required component.
-
----
-
-## Expected Dependencies (Not Installed in Phase 1)
-
-- `laion-clap` (see `docs/phase_1/clap_research.md` for dependency notes, including PyPI's `numpy < 2.0.0` constraint)
-- `torch` (CPU or CUDA build)
-- `numpy`, `librosa`, `soundfile`
+- **Channel format:** **Mono** audio only. Multichannel inputs are rejected by `validate_mono_audio` so original multichannel recordings remain preserved for SELD.
+- **Sample rate:** **48,000 Hz (48 kHz)**.
+- **Recommended checkpoint:** `630k-audioset-fusion-best.pt` (`enable_fusion=True`), supporting variable-length audio clips and broad environmental/emergency sound coverage.
+- **Limitations:** Cosine similarity scores are **not** calibrated probabilities, CLAP does **not** output exact event timestamps or spatial direction of arrival (DOA), and FSD50K broad sound classes are coarse proxies rather than confirmed disaster events.
 
 ---
 
-## References & Owner
+## References
 
-- **Research notes:** [docs/phase_1/clap_research.md](../../docs/phase_1/clap_research.md)
-- **Illustrative prompts:** [docs/phase_1/initial_disaster_audio_descriptions.md](../../docs/phase_1/initial_disaster_audio_descriptions.md)
-- **Owner:** Member 2 — CLAP Research
+- **Phase 1 Research:** [docs/phase_1/clap_research.md](../../docs/phase_1/clap_research.md)
+- **Phase 1 Prompts:** [docs/phase_1/initial_disaster_audio_descriptions.md](../../docs/phase_1/initial_disaster_audio_descriptions.md)
+- **Phase 2 Implementation & Evaluation Plan:** [docs/phase_2/clap_implementation.md](../../docs/phase_2/clap_implementation.md)
+- **Unit Tests:** [tests/test_clap_inference.py](../../tests/test_clap_inference.py)
