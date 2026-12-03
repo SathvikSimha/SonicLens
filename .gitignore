@@ -114,6 +114,22 @@ outputs/clap_pilot/
 *.log
 logs/
 
+# ---------- Backend Uploads & Metadata ----------
+backend/uploads/*
+backend/uploads/.metadata/
+!backend/uploads/.gitkeep
+
+# ---------- STARSS23 Raw Archives & Extracted Folders ----------
+datasets/starss23/*.zip
+datasets/starss23/foa_dev/
+datasets/starss23/mic_dev/
+datasets/starss23/metadata_dev/
+datasets/starss23/video_dev/
+
+# ---------- Frontend Node Dependencies & Build ----------
+frontend/node_modules/
+frontend/dist/
+
 # ---------- Temporary files ----------
 tmp/
 temp/

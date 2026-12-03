@@ -1,0 +1,59 @@
+# SonicLens SELD Baseline Configuration
+# Aligned with DCASE 2023 Task 3 Audio-Only Baseline (sharathadavanne/seld-dcase2023)
+# and STARSS23 dataset specifications (Shimada et al., NeurIPS 2023).
+#
+# NOTE: Values below reflect verified DCASE 2023 Task 3 / STARSS23 defaults.
+# Do not begin full model training in Phase 2; use for dataset & pipeline verification.
+
+project:
+  name: "SonicLens"
+  phase: 2
+  baseline_reference: "https://github.com/sharathadavanne/seld-dcase2023"
+
+dataset:
+  name: "STARSS23"
+  zenodo_record: "https://zenodo.org/records/7880637"
+  dataset_dir: "datasets/starss23"
+  feat_label_dir: "data/interim/seld_features"
+  audio_format: "foa"          # "foa" (recommended initial) or "mic"
+  sample_rate_hz: 24000        # STARSS23 native sample rate (24 kHz)
+  channels: 4                  # 4-ch FOA (W, Y, Z, X) or 4-ch MIC
+  label_hop_len_s: 0.1         # 100 ms annotation frame resolution
+  num_classes: 13              # STARSS23 target sound event classes
+  splits:
+    train:
+      - "dev-train-sony"
+      - "dev-train-tau"
+    test:
+      - "dev-test-sony"
+      - "dev-test-tau"
+
+features:
+  # Verified DCASE 2023 baseline defaults for 24 kHz audio
+  hop_len_s: 0.02              # 20 ms STFT hop (480 samples at 24 kHz)
+  nb_mel_bins: 64              # 64 Mel bands
+  foa_features: "logmel_iv"    # 4 log-Mel channels + 3 Intensity Vector channels = 7 channels
+  mic_features: "logmel_salsa_lite"  # Alternative for MIC format
+
+model:
+  architecture: "SELDnet-CRNN"
+  output_representation: "multi_accdoa"  # Multi-ACCDOA (3 tracks per class, ADPIT)
+  nb_cnn2d_filt: 64
+  rnn_size: 128
+  nb_heads: 8                  # Multi-Head Self-Attention heads in baseline
+  max_polyphony: 3             # Up to 3 overlapping tracks per class in Multi-ACCDOA
+
+classes:
+  0: "Female speech, woman speaking"
+  1: "Male speech, man speaking"
+  2: "Clapping"
+  3: "Telephone"
+  4: "Laughter"
+  5: "Domestic sounds"
+  6: "Walk, footsteps"
+  7: "Door, open or close"
+  8: "Music"
+  9: "Musical instrument"
+  10: "Water tap, faucet"
+  11: "Bell"
+  12: "Knock"
