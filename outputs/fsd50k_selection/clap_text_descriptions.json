@@ -1,0 +1,182 @@
+[
+  {
+    "description_id": "DESC_001",
+    "sonic_lens_category": "Human Distress",
+    "description": "A person shouting loudly for help",
+    "is_disaster": true
+  },
+  {
+    "description_id": "DESC_002",
+    "sonic_lens_category": "Human Distress",
+    "description": "People screaming in panic during an emergency",
+    "is_disaster": true
+  },
+  {
+    "description_id": "DESC_003",
+    "sonic_lens_category": "Human Distress",
+    "description": "A human voice calling out for rescue",
+    "is_disaster": true
+  },
+  {
+    "description_id": "DESC_004",
+    "sonic_lens_category": "Human Distress",
+    "description": "Crying and distressed shouting in the background",
+    "is_disaster": true
+  },
+  {
+    "description_id": "DESC_005",
+    "sonic_lens_category": "Emergency Signals",
+    "description": "An emergency vehicle siren wailing",
+    "is_disaster": true
+  },
+  {
+    "description_id": "DESC_006",
+    "sonic_lens_category": "Emergency Signals",
+    "description": "An ambulance or fire truck siren approaching",
+    "is_disaster": true
+  },
+  {
+    "description_id": "DESC_007",
+    "sonic_lens_category": "Emergency Signals",
+    "description": "A loud civil defense warning siren",
+    "is_disaster": true
+  },
+  {
+    "description_id": "DESC_008",
+    "sonic_lens_category": "Emergency Signals",
+    "description": "A piercing emergency alarm ringing continuously",
+    "is_disaster": true
+  },
+  {
+    "description_id": "DESC_009",
+    "sonic_lens_category": "Explosions and Impacts",
+    "description": "A loud explosion followed by debris",
+    "is_disaster": true
+  },
+  {
+    "description_id": "DESC_010",
+    "sonic_lens_category": "Explosions and Impacts",
+    "description": "A sudden blast and booming shockwave",
+    "is_disaster": true
+  },
+  {
+    "description_id": "DESC_011",
+    "sonic_lens_category": "Explosions and Impacts",
+    "description": "A distant muffled explosion",
+    "is_disaster": true
+  },
+  {
+    "description_id": "DESC_012",
+    "sonic_lens_category": "Explosions and Impacts",
+    "description": "A building collapsing with heavy crashing sounds",
+    "is_disaster": true
+  },
+  {
+    "description_id": "DESC_013",
+    "sonic_lens_category": "Explosions and Impacts",
+    "description": "Concrete and rubble crashing down",
+    "is_disaster": true
+  },
+  {
+    "description_id": "DESC_014",
+    "sonic_lens_category": "Explosions and Impacts",
+    "description": "Heavy debris falling and shattering",
+    "is_disaster": true
+  },
+  {
+    "description_id": "DESC_015",
+    "sonic_lens_category": "Explosions and Impacts",
+    "description": "Wood and metal structures cracking and collapsing",
+    "is_disaster": true
+  },
+  {
+    "description_id": "DESC_016",
+    "sonic_lens_category": "Water-related Events",
+    "description": "Fast rushing floodwater flowing violently",
+    "is_disaster": true
+  },
+  {
+    "description_id": "DESC_017",
+    "sonic_lens_category": "Water-related Events",
+    "description": "Heavy surging water crashing against obstacles",
+    "is_disaster": true
+  },
+  {
+    "description_id": "DESC_018",
+    "sonic_lens_category": "Water-related Events",
+    "description": "Torrential rain and rushing water",
+    "is_disaster": true
+  },
+  {
+    "description_id": "DESC_019",
+    "sonic_lens_category": "Water-related Events",
+    "description": "Deep turbulent water flowing rapidly",
+    "is_disaster": true
+  },
+  {
+    "description_id": "DESC_020",
+    "sonic_lens_category": "Weather Events",
+    "description": "Rocks and soil sliding down a hillside",
+    "is_disaster": true
+  },
+  {
+    "description_id": "DESC_021",
+    "sonic_lens_category": "Weather Events",
+    "description": "Strong howling wind during a severe storm",
+    "is_disaster": true
+  },
+  {
+    "description_id": "DESC_022",
+    "sonic_lens_category": "Weather Events",
+    "description": "Loud thunderclaps and heavy storm rain",
+    "is_disaster": true
+  },
+  {
+    "description_id": "DESC_023",
+    "sonic_lens_category": "Rescue and Machinery",
+    "description": "Heavy rescue machinery and drilling equipment operating",
+    "is_disaster": true
+  },
+  {
+    "description_id": "DESC_024",
+    "sonic_lens_category": "Rescue and Machinery",
+    "description": "A chainsaw or concrete saw cutting through debris",
+    "is_disaster": true
+  },
+  {
+    "description_id": "DESC_025",
+    "sonic_lens_category": "Rescue and Machinery",
+    "description": "A helicopter hovering overhead during a rescue",
+    "is_disaster": true
+  },
+  {
+    "description_id": "DESC_026",
+    "sonic_lens_category": "Rescue and Machinery",
+    "description": "Two-way radio chatter and static from rescue teams",
+    "is_disaster": true
+  },
+  {
+    "description_id": "DESC_027",
+    "sonic_lens_category": "Non-Disaster Ambient",
+    "description": "Ordinary construction machinery and hammering at a work site",
+    "is_disaster": false
+  },
+  {
+    "description_id": "DESC_028",
+    "sonic_lens_category": "Non-Disaster Ambient",
+    "description": "Regular urban road traffic and vehicle engines passing",
+    "is_disaster": false
+  },
+  {
+    "description_id": "DESC_029",
+    "sonic_lens_category": "Non-Disaster Ambient",
+    "description": "Heavy rain falling steadily without rushing floodwater",
+    "is_disaster": false
+  },
+  {
+    "description_id": "DESC_030",
+    "sonic_lens_category": "Non-Disaster Ambient",
+    "description": "Quiet ambient wind or low background noise",
+    "is_disaster": false
+  }
+]
