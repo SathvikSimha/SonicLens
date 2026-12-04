@@ -1,0 +1,64 @@
+audio_id,dataset_name,file_path,file_format,sample_rate,channels,duration,annotation_path,description
+fsd50k_364481,fsd50k_pilot,data/raw/fsd50k_pilot/364481.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Human Distress: Crying_and_sobbing
+fsd50k_179332,fsd50k_pilot,data/raw/fsd50k_pilot/179332.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Human Distress: Yell;Shout
+fsd50k_68058,fsd50k_pilot,data/raw/fsd50k_pilot/68058.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Human Distress: Screaming;Shout
+fsd50k_110139,fsd50k_pilot,data/raw/fsd50k_pilot/110139.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Human Distress: Screaming
+fsd50k_254477,fsd50k_pilot,data/raw/fsd50k_pilot/254477.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Human Distress: Screaming;Crying_and_sobbing
+fsd50k_220292,fsd50k_pilot,data/raw/fsd50k_pilot/220292.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Human Distress: Screaming
+fsd50k_351335,fsd50k_pilot,data/raw/fsd50k_pilot/351335.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Human Distress: Screaming
+fsd50k_343877,fsd50k_pilot,data/raw/fsd50k_pilot/343877.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Human Distress: Yell;Shout
+fsd50k_104028,fsd50k_pilot,data/raw/fsd50k_pilot/104028.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Human Distress: Screaming
+fsd50k_220657,fsd50k_pilot,data/raw/fsd50k_pilot/220657.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Human Distress: Screaming
+fsd50k_333349,fsd50k_pilot,data/raw/fsd50k_pilot/333349.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Water-related Events: Splash_and_splatter
+fsd50k_350852,fsd50k_pilot,data/raw/fsd50k_pilot/350852.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Water-related Events: Waves_and_surf;Ocean
+fsd50k_220303,fsd50k_pilot,data/raw/fsd50k_pilot/220303.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Water-related Events: Gurgling
+fsd50k_389621,fsd50k_pilot,data/raw/fsd50k_pilot/389621.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Water-related Events: Splash_and_splatter
+fsd50k_153329,fsd50k_pilot,data/raw/fsd50k_pilot/153329.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Water-related Events: Stream
+fsd50k_82270,fsd50k_pilot,data/raw/fsd50k_pilot/82270.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Water-related Events: Waves_and_surf;Ocean
+fsd50k_106098,fsd50k_pilot,data/raw/fsd50k_pilot/106098.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Water-related Events: Gurgling
+fsd50k_316584,fsd50k_pilot,data/raw/fsd50k_pilot/316584.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Water-related Events: Splash_and_splatter
+fsd50k_118857,fsd50k_pilot,data/raw/fsd50k_pilot/118857.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Water-related Events: Stream
+fsd50k_337495,fsd50k_pilot,data/raw/fsd50k_pilot/337495.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Water-related Events: Gurgling
+fsd50k_350506,fsd50k_pilot,data/raw/fsd50k_pilot/350506.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Weather Events: Thunder;Thunderstorm
+fsd50k_338093,fsd50k_pilot,data/raw/fsd50k_pilot/338093.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Weather Events: Thunder;Thunderstorm
+fsd50k_172605,fsd50k_pilot,data/raw/fsd50k_pilot/172605.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Weather Events: Rain
+fsd50k_273999,fsd50k_pilot,data/raw/fsd50k_pilot/273999.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Weather Events: Raindrop;Rain
+fsd50k_20048,fsd50k_pilot,data/raw/fsd50k_pilot/20048.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Weather Events: Thunder;Rain;Thunderstorm
+fsd50k_420311,fsd50k_pilot,data/raw/fsd50k_pilot/420311.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Weather Events: Wind
+fsd50k_420315,fsd50k_pilot,data/raw/fsd50k_pilot/420315.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Weather Events: Wind
+fsd50k_55019,fsd50k_pilot,data/raw/fsd50k_pilot/55019.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Weather Events: Thunder;Thunderstorm
+fsd50k_339900,fsd50k_pilot,data/raw/fsd50k_pilot/339900.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Weather Events: Rain
+fsd50k_159685,fsd50k_pilot,data/raw/fsd50k_pilot/159685.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Weather Events: Thunder;Thunderstorm
+fsd50k_326074,fsd50k_pilot,data/raw/fsd50k_pilot/326074.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Emergency Signals: Siren;Alarm
+fsd50k_422651,fsd50k_pilot,data/raw/fsd50k_pilot/422651.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Emergency Signals: Alarm
+fsd50k_254186,fsd50k_pilot,data/raw/fsd50k_pilot/254186.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Emergency Signals: Alarm
+fsd50k_55031,fsd50k_pilot,data/raw/fsd50k_pilot/55031.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Emergency Signals: Alarm
+fsd50k_277508,fsd50k_pilot,data/raw/fsd50k_pilot/277508.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Emergency Signals: Siren;Alarm
+fsd50k_262278,fsd50k_pilot,data/raw/fsd50k_pilot/262278.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Emergency Signals: Siren;Alarm
+fsd50k_383626,fsd50k_pilot,data/raw/fsd50k_pilot/383626.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Emergency Signals: Alarm
+fsd50k_98269,fsd50k_pilot,data/raw/fsd50k_pilot/98269.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Emergency Signals: Alarm
+fsd50k_325894,fsd50k_pilot,data/raw/fsd50k_pilot/325894.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Emergency Signals: Alarm
+fsd50k_352230,fsd50k_pilot,data/raw/fsd50k_pilot/352230.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Emergency Signals: Alarm
+fsd50k_251963,fsd50k_pilot,data/raw/fsd50k_pilot/251963.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Rescue and Machinery: Fixed-wing_aircraft_and_airplane;Aircraft
+fsd50k_242740,fsd50k_pilot,data/raw/fsd50k_pilot/242740.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Rescue and Machinery: Engine
+fsd50k_209434,fsd50k_pilot,data/raw/fsd50k_pilot/209434.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Rescue and Machinery: Fixed-wing_aircraft_and_airplane;Aircraft
+fsd50k_425493,fsd50k_pilot,data/raw/fsd50k_pilot/425493.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Rescue and Machinery: Engine_starting;Engine
+fsd50k_262213,fsd50k_pilot,data/raw/fsd50k_pilot/262213.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Rescue and Machinery: Drill;Power_tool;Tools
+fsd50k_81193,fsd50k_pilot,data/raw/fsd50k_pilot/81193.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Rescue and Machinery: Tools
+fsd50k_384021,fsd50k_pilot,data/raw/fsd50k_pilot/384021.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Rescue and Machinery: Engine
+fsd50k_254297,fsd50k_pilot,data/raw/fsd50k_pilot/254297.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Rescue and Machinery: Drill;Power_tool;Tools
+fsd50k_238712,fsd50k_pilot,data/raw/fsd50k_pilot/238712.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Rescue and Machinery: Engine
+fsd50k_86265,fsd50k_pilot,data/raw/fsd50k_pilot/86265.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Rescue and Machinery: Sawing;Tools
+fsd50k_114237,fsd50k_pilot,data/raw/fsd50k_pilot/114237.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Explosions and Impacts: Crack
+fsd50k_114241,fsd50k_pilot,data/raw/fsd50k_pilot/114241.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Explosions and Impacts: Crack
+fsd50k_336623,fsd50k_pilot,data/raw/fsd50k_pilot/336623.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Explosions and Impacts: Crushing
+fsd50k_349269,fsd50k_pilot,data/raw/fsd50k_pilot/349269.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Explosions and Impacts: Thump_and_thud
+fsd50k_426161,fsd50k_pilot,data/raw/fsd50k_pilot/426161.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Explosions and Impacts: Explosion
+fsd50k_369074,fsd50k_pilot,data/raw/fsd50k_pilot/369074.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Explosions and Impacts: Thump_and_thud
+fsd50k_160355,fsd50k_pilot,data/raw/fsd50k_pilot/160355.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Explosions and Impacts: Explosion
+fsd50k_151121,fsd50k_pilot,data/raw/fsd50k_pilot/151121.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Explosions and Impacts: Slam
+fsd50k_218889,fsd50k_pilot,data/raw/fsd50k_pilot/218889.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Explosions and Impacts: Slam
+fsd50k_46332,fsd50k_pilot,data/raw/fsd50k_pilot/46332.wav,wav,unknown,unknown,unknown,outputs/fsd50k_selection/pilot_audio_label_description.json,Explosions and Impacts: Explosion
+disaster_synthetic_foa_distress_01,synthetic_foa_test,datasets/disaster_audio/synthetic_foa/synthetic_foa_distress_01.wav,wav,24000,4,4.0,datasets/disaster_audio/synthetic_foa/synthetic_foa_distress_01.csv,Synthetic 4-channel FOA test sample (pipeline verification only)
+disaster_synthetic_foa_overlapping_02,synthetic_foa_test,datasets/disaster_audio/synthetic_foa/synthetic_foa_overlapping_02.wav,wav,24000,4,4.0,datasets/disaster_audio/synthetic_foa/synthetic_foa_overlapping_02.csv,Synthetic 4-channel FOA test sample (pipeline verification only)
+disaster_synthetic_foa_rescue_03,synthetic_foa_test,datasets/disaster_audio/synthetic_foa/synthetic_foa_rescue_03.wav,wav,24000,4,3.0,datasets/disaster_audio/synthetic_foa/synthetic_foa_rescue_03.csv,Synthetic 4-channel FOA test sample (pipeline verification only)

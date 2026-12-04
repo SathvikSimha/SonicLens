@@ -1,32 +1,31 @@
 # SonicLens — SELD Module
 
-> **Status:** Proposed (not yet started)
+> **Status:** Phase 2 — Dataset Preparation, Configuration & Loader Ready (No model training yet)  
+> **Owner:** Member 3 — SELD Research & Dataset Preparation
 
 ## Responsibility
 
-This module will integrate Sound Event Localization and Detection (SELD) for spatial audio analysis:
+This module prepares Sound Event Localization and Detection (SELD) data and configurations for SonicLens:
 
-- **Sound event detection (SED)** — Identify what sound events are occurring and when.
-- **Direction of arrival (DOA) estimation** — Estimate the spatial origin (azimuth, elevation) of detected sounds.
-- **Multi-channel processing** — Handle spatial audio formats (e.g., Ambisonics, microphone arrays).
+- **Dataset discovery & matching (`dataset_loader.py`):** Matches STARSS23 4-channel WAV files (`foa_dev/` or `mic_dev/`) with 100 ms CSV annotations (`metadata_dev/`), parses DOA labels, and derives onset/offset intervals.
+- **Baseline configuration (`config/seld_baseline_config.yaml`):** Aligns SonicLens parameters with the DCASE 2023 Task 3 audio-only baseline (`sharathadavanne/seld-dcase2023`).
+- **Format choice:** Uses **4-channel First-Order Ambisonics (FOA)** at **24 kHz** as the primary initial SELD format because it is hardware-independent and preserves the omnidirectional $W$ channel for CLAP mono extraction.
 
-## Planned Interface
+## Current Structure
 
-```
-seld/
+```text
+src/seld/
 ├── __init__.py
-├── model.py           # SELD model loading and inference
-├── detection.py       # Sound event detection
-├── localisation.py    # Spatial localisation / DOA estimation
-└── utils.py           # Shared utilities
+├── README.md
+├── dataset_loader.py              # STARSS23 CSV parser, DOA converter & file matcher
+└── config/
+    ├── README.md                  # Mapping to DCASE parameter.py
+    └── seld_baseline_config.yaml  # DCASE 2023 Task 3 / STARSS23 parameters
 ```
 
-> **Note:** The file listing above is a planned structure. Only `__init__.py` and this README exist at this stage. SELD research has not yet begun.
+## Planned Phase 3 Additions
 
-## Dependencies (Expected)
-
-- To be determined during research phase.
-
-## Owner
-
-TBD
+- `model.py` — SELDnet / Multi-ACCDOA model loading and inference
+- `detection.py` — Frame-wise event thresholding and onset/offset extraction
+- `localisation.py` — 3D Cartesian DOA to azimuth/elevation conversion
+- `utils.py` — Feature normalization and DCASE metric wrappers

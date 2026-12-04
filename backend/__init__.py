@@ -1,0 +1,1 @@
+"""SonicLens FastAPI backend package."""
