@@ -1,0 +1,209 @@
+{
+  "dataset_dir": "data\\raw\\starss23",
+  "audio_root": "data\\raw\\starss23\\foa_dev\\foa_dev",
+  "meta_root": "data\\raw\\starss23\\metadata_dev\\metadata_dev",
+  "feature_hop_sec": 0.02,
+  "frames_per_annotation": 5,
+  "discovered_audio_files": 168,
+  "discovered_annotation_files": 168,
+  "discovered_matched_pairs": 168,
+  "missing_annotations": [],
+  "missing_audio": [],
+  "processed_ok": 168,
+  "processing_failures_count": 0,
+  "processing_failures": [],
+  "recordings_with_warnings_count": 9,
+  "recordings_with_warnings": [
+    {
+      "recording_id": "dev-test-sony/fold4_room23_mix014",
+      "partition": "dev-test-sony",
+      "warning_codes": [
+        "OUT_OF_RANGE_ANNOTATION_FRAMES"
+      ],
+      "valid_annotation_frame_count": 1200,
+      "dropped_annotations_count": 2,
+      "dropped_frame_indices": [
+        1200
+      ],
+      "messages": [
+        "Recording 'dev-test-sony/fold4_room23_mix014': dropped 2 out-of-range annotation record(s) at frame(s) [1200] (valid annotation frames: 0..1199, count=1200)."
+      ]
+    },
+    {
+      "recording_id": "dev-test-tau/fold4_room16_mix002",
+      "partition": "dev-test-tau",
+      "warning_codes": [
+        "OUT_OF_RANGE_ANNOTATION_FRAMES"
+      ],
+      "valid_annotation_frame_count": 1267,
+      "dropped_annotations_count": 1,
+      "dropped_frame_indices": [
+        1267
+      ],
+      "messages": [
+        "Recording 'dev-test-tau/fold4_room16_mix002': dropped 1 out-of-range annotation record(s) at frame(s) [1267] (valid annotation frames: 0..1266, count=1267)."
+      ]
+    },
+    {
+      "recording_id": "dev-test-tau/fold4_room16_mix003",
+      "partition": "dev-test-tau",
+      "warning_codes": [
+        "OUT_OF_RANGE_ANNOTATION_FRAMES"
+      ],
+      "valid_annotation_frame_count": 1311,
+      "dropped_annotations_count": 1,
+      "dropped_frame_indices": [
+        1311
+      ],
+      "messages": [
+        "Recording 'dev-test-tau/fold4_room16_mix003': dropped 1 out-of-range annotation record(s) at frame(s) [1311] (valid annotation frames: 0..1310, count=1311)."
+      ]
+    },
+    {
+      "recording_id": "dev-test-tau/fold4_room16_mix005",
+      "partition": "dev-test-tau",
+      "warning_codes": [
+        "OUT_OF_RANGE_ANNOTATION_FRAMES"
+      ],
+      "valid_annotation_frame_count": 477,
+      "dropped_annotations_count": 4,
+      "dropped_frame_indices": [
+        502,
+        503,
+        504,
+        505
+      ],
+      "messages": [
+        "Recording 'dev-test-tau/fold4_room16_mix005': dropped 4 out-of-range annotation record(s) at frame(s) [502, 503, 504, 505] (valid annotation frames: 0..476, count=477)."
+      ]
+    },
+    {
+      "recording_id": "dev-train-sony/fold3_room21_mix004",
+      "partition": "dev-train-sony",
+      "warning_codes": [
+        "OUT_OF_RANGE_ANNOTATION_FRAMES"
+      ],
+      "valid_annotation_frame_count": 325,
+      "dropped_annotations_count": 3,
+      "dropped_frame_indices": [
+        325
+      ],
+      "messages": [
+        "Recording 'dev-train-sony/fold3_room21_mix004': dropped 3 out-of-range annotation record(s) at frame(s) [325] (valid annotation frames: 0..324, count=325)."
+      ]
+    },
+    {
+      "recording_id": "dev-train-sony/fold3_room21_mix009",
+      "partition": "dev-train-sony",
+      "warning_codes": [
+        "OUT_OF_RANGE_ANNOTATION_FRAMES"
+      ],
+      "valid_annotation_frame_count": 1102,
+      "dropped_annotations_count": 2,
+      "dropped_frame_indices": [
+        1102
+      ],
+      "messages": [
+        "Recording 'dev-train-sony/fold3_room21_mix009': dropped 2 out-of-range annotation record(s) at frame(s) [1102] (valid annotation frames: 0..1101, count=1102)."
+      ]
+    },
+    {
+      "recording_id": "dev-train-sony/fold3_room21_mix017",
+      "partition": "dev-train-sony",
+      "warning_codes": [
+        "OUT_OF_RANGE_ANNOTATION_FRAMES"
+      ],
+      "valid_annotation_frame_count": 1320,
+      "dropped_annotations_count": 1,
+      "dropped_frame_indices": [
+        1320
+      ],
+      "messages": [
+        "Recording 'dev-train-sony/fold3_room21_mix017': dropped 1 out-of-range annotation record(s) at frame(s) [1320] (valid annotation frames: 0..1319, count=1320)."
+      ]
+    },
+    {
+      "recording_id": "dev-train-sony/fold3_room22_mix003",
+      "partition": "dev-train-sony",
+      "warning_codes": [
+        "OUT_OF_RANGE_ANNOTATION_FRAMES"
+      ],
+      "valid_annotation_frame_count": 695,
+      "dropped_annotations_count": 1,
+      "dropped_frame_indices": [
+        695
+      ],
+      "messages": [
+        "Recording 'dev-train-sony/fold3_room22_mix003': dropped 1 out-of-range annotation record(s) at frame(s) [695] (valid annotation frames: 0..694, count=695)."
+      ]
+    },
+    {
+      "recording_id": "dev-train-sony/fold3_room22_mix006",
+      "partition": "dev-train-sony",
+      "warning_codes": [
+        "OUT_OF_RANGE_ANNOTATION_FRAMES"
+      ],
+      "valid_annotation_frame_count": 600,
+      "dropped_annotations_count": 1,
+      "dropped_frame_indices": [
+        600
+      ],
+      "messages": [
+        "Recording 'dev-train-sony/fold3_room22_mix006': dropped 1 out-of-range annotation record(s) at frame(s) [600] (valid annotation frames: 0..599, count=600)."
+      ]
+    }
+  ],
+  "known_mix005_anomaly_handled": true,
+  "partition_statistics": {
+    "dev-train-sony": {
+      "discovered_pairs": 40,
+      "processed_ok": 40,
+      "processing_failures": 0,
+      "recordings_with_warnings": 5,
+      "total_duration_sec": 4594.3,
+      "total_feature_frames": 229715,
+      "total_valid_annotation_frames": 45943,
+      "total_raw_annotations": 64108,
+      "total_valid_annotations": 64100,
+      "total_dropped_annotations": 8
+    },
+    "dev-train-tau": {
+      "discovered_pairs": 50,
+      "processed_ok": 50,
+      "processing_failures": 0,
+      "recordings_with_warnings": 0,
+      "total_duration_sec": 10338.653,
+      "total_feature_frames": 516905,
+      "total_valid_annotation_frames": 103361,
+      "total_raw_annotations": 117325,
+      "total_valid_annotations": 117325,
+      "total_dropped_annotations": 0
+    },
+    "dev-test-sony": {
+      "discovered_pairs": 30,
+      "processed_ok": 30,
+      "processing_failures": 0,
+      "recordings_with_warnings": 1,
+      "total_duration_sec": 2780.3,
+      "total_feature_frames": 139015,
+      "total_valid_annotation_frames": 27803,
+      "total_raw_annotations": 47642,
+      "total_valid_annotations": 47640,
+      "total_dropped_annotations": 2
+    },
+    "dev-test-tau": {
+      "discovered_pairs": 48,
+      "processed_ok": 48,
+      "processing_failures": 0,
+      "recordings_with_warnings": 3,
+      "total_duration_sec": 8813.701,
+      "total_feature_frames": 440657,
+      "total_valid_annotation_frames": 88114,
+      "total_raw_annotations": 108202,
+      "total_valid_annotations": 108196,
+      "total_dropped_annotations": 6
+    }
+  },
+  "elapsed_sec": 848.564,
+  "status": "PASSED"
+}
