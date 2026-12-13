@@ -19,7 +19,13 @@ from src.clap.inference import (
     evaluate_pilot_manifest,
     rank_prompts_and_categories,
 )
-from src.clap.model import CHECKPOINT_REGISTRY, CLAPConfig, CLAPModelWrapper
+from src.clap.model import (
+    CHECKPOINT_REGISTRY,
+    DEFAULT_CHECKPOINT,
+    DEFAULT_LOCAL_CHECKPOINT_PATH,
+    CLAPConfig,
+    CLAPModelWrapper,
+)
 from src.clap.prompts import (
     DISASTER_CATEGORIES,
     NON_DISASTER_CATEGORY,
@@ -123,7 +129,7 @@ class TestCLAPModelWrapper(unittest.TestCase):
             CLAPConfig.from_checkpoint_preset("nonexistent.pt")
 
     def test_missing_laion_clap_raises_clear_import_error(self) -> None:
-        wrapper = CLAPModelWrapper()
+        wrapper = CLAPModelWrapper(config=CLAPConfig(checkpoint_path=None))
         with patch.dict("sys.modules", {"laion_clap": None}):
             with self.assertRaises(ImportError) as ctx:
                 wrapper.load()
@@ -139,6 +145,59 @@ class TestCLAPModelWrapper(unittest.TestCase):
         wrapper.load()
         self.assertTrue(wrapper.is_loaded)
         self.assertEqual(mock_backend.ckpt_calls, ["dummy.pt"])
+
+    def test_default_clap_config_uses_local_non_fusion_checkpoint(self) -> None:
+        cfg = CLAPConfig()
+        self.assertEqual(cfg.checkpoint_name, DEFAULT_CHECKPOINT)
+        self.assertEqual(cfg.checkpoint_path, DEFAULT_LOCAL_CHECKPOINT_PATH)
+        self.assertFalse(cfg.enable_fusion)
+
+    def test_direct_fusion_and_other_presets_do_not_inherit_non_fusion_checkpoint(
+        self,
+    ) -> None:
+        fusion_cfg = CLAPConfig(checkpoint_name="630k-audioset-fusion-best.pt")
+        self.assertIsNone(fusion_cfg.checkpoint_path)
+
+        other_cfg = CLAPConfig(checkpoint_name="630k-best.pt")
+        self.assertIsNone(other_cfg.checkpoint_path)
+
+    def test_default_preset_uses_local_non_fusion_checkpoint(self) -> None:
+        cfg = CLAPConfig.from_checkpoint_preset()
+        self.assertEqual(cfg.checkpoint_name, DEFAULT_CHECKPOINT)
+        self.assertEqual(cfg.checkpoint_path, DEFAULT_LOCAL_CHECKPOINT_PATH)
+        self.assertFalse(cfg.enable_fusion)
+
+    def test_fusion_and_other_presets_do_not_inherit_non_fusion_checkpoint(self) -> None:
+        fusion_cfg = CLAPConfig.from_checkpoint_preset("630k-audioset-fusion-best.pt")
+        self.assertTrue(fusion_cfg.enable_fusion)
+        self.assertIsNone(fusion_cfg.checkpoint_path)
+
+        other_cfg = CLAPConfig.from_checkpoint_preset("630k-best.pt")
+        self.assertFalse(other_cfg.enable_fusion)
+        self.assertIsNone(other_cfg.checkpoint_path)
+
+    def test_explicit_none_checkpoint_path_preserved(self) -> None:
+        direct_cfg = CLAPConfig(checkpoint_path=None)
+        self.assertIsNone(direct_cfg.checkpoint_path)
+
+        preset_cfg = CLAPConfig.from_checkpoint_preset(
+            DEFAULT_CHECKPOINT, checkpoint_path=None
+        )
+        self.assertIsNone(preset_cfg.checkpoint_path)
+
+    def test_explicit_checkpoint_path_overrides_defaults(self) -> None:
+        direct_cfg = CLAPConfig(checkpoint_path="custom/direct.pt")
+        self.assertEqual(direct_cfg.checkpoint_path, "custom/direct.pt")
+
+        preset_default_cfg = CLAPConfig.from_checkpoint_preset(
+            DEFAULT_CHECKPOINT, checkpoint_path="custom/preset_default.pt"
+        )
+        self.assertEqual(preset_default_cfg.checkpoint_path, "custom/preset_default.pt")
+
+        preset_fusion_cfg = CLAPConfig.from_checkpoint_preset(
+            "630k-audioset-fusion-best.pt", checkpoint_path="custom/fusion.pt"
+        )
+        self.assertEqual(preset_fusion_cfg.checkpoint_path, "custom/fusion.pt")
 
 
 class TestCLAPEncoder(unittest.TestCase):
@@ -294,6 +353,189 @@ class TestCLAPInference(unittest.TestCase):
     def test_public_exports_available(self) -> None:
         self.assertTrue(hasattr(clap, "CLAPPredictor"))
         self.assertTrue(hasattr(clap, "DEFAULT_CHECKPOINT"))
+        self.assertTrue(hasattr(clap, "resolve_device"))
+        self.assertTrue(hasattr(clap, "export_predictions_csv"))
+
+    def test_resolve_device_and_cpu_fallback(self) -> None:
+        self.assertEqual(clap.resolve_device("cpu"), "cpu")
+        with self.assertRaises(ValueError):
+            clap.resolve_device("tpu:0")
+
+        with patch("torch.cuda.is_available", return_value=True), patch(
+            "torch.cuda.device_count", return_value=2
+        ):
+            self.assertEqual(clap.resolve_device("auto"), "cuda:0")
+            self.assertEqual(clap.resolve_device("cuda"), "cuda:0")
+            self.assertEqual(clap.resolve_device("cuda:1"), "cuda:1")
+            self.assertEqual(
+                clap.resolve_device("cuda:5", allow_cpu_fallback=True), "cpu"
+            )
+            with self.assertRaises(RuntimeError):
+                clap.resolve_device("cuda:5", allow_cpu_fallback=False)
+            with self.assertRaises(ValueError):
+                clap.resolve_device("cuda:abc")
+            with self.assertRaises(ValueError):
+                clap.resolve_device("cuda:-1")
+
+        with patch("torch.cuda.is_available", return_value=False):
+            self.assertEqual(clap.resolve_device("auto"), "cpu")
+            self.assertEqual(clap.resolve_device("cuda:0", allow_cpu_fallback=True), "cpu")
+            with self.assertRaises(RuntimeError):
+                clap.resolve_device("cuda:0", allow_cpu_fallback=False)
+
+    def test_injected_backend_device_reporting(self) -> None:
+        # Injected backend without .device attr and config.device="auto" -> "unknown"
+        wrapper_unknown = CLAPModelWrapper(
+            config=CLAPConfig(device="auto"),
+            backend=MockCLAPBackend(),
+        )
+        self.assertEqual(wrapper_unknown.resolved_device, "unknown")
+
+        # Injected backend exposing .device -> uses backend's device
+        backend_cuda = MockCLAPBackend()
+        backend_cuda.device = "cuda:0"  # type: ignore[attr-defined]
+        wrapper_cuda = CLAPModelWrapper(
+            config=CLAPConfig(device="auto"),
+            backend=backend_cuda,
+        )
+        self.assertEqual(wrapper_cuda.resolved_device, "cuda:0")
+
+    def test_missing_checkpoint_path_raises_file_not_found(self) -> None:
+        cfg = CLAPConfig.from_checkpoint_preset(
+            "630k-audioset-best.pt",
+            checkpoint_path="models/clap/does_not_exist.pt",
+            device="cpu",
+        )
+        wrapper = CLAPModelWrapper(config=cfg)
+        with self.assertRaises(FileNotFoundError):
+            wrapper.load()
+
+    def test_eval_called_and_csv_metrics_exported(self) -> None:
+        import json
+        import soundfile as sf
+
+        class EvalTrackingBackend(MockCLAPBackend):
+            def __init__(self) -> None:
+                super().__init__(embedding_dim=8)
+                self.eval_called = False
+
+            def eval(self) -> None:
+                self.eval_called = True
+
+        backend = EvalTrackingBackend()
+        cfg = CLAPConfig.from_checkpoint_preset("630k-audioset-best.pt", device="cpu")
+        wrapper = CLAPModelWrapper(config=cfg, module_factory=lambda **_: backend)
+        wrapper.load()
+        self.assertTrue(backend.eval_called)
+
+        predictor = CLAPPredictor(encoder=CLAPEncoder(model=wrapper))
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            manifest_path = root / "pilot_manifest.csv"
+            audio_dir = root / "audio"
+            audio_dir.mkdir()
+            sf.write(audio_dir / "101.wav", np.zeros(4800, dtype=np.float32), 48000)
+            sf.write(audio_dir / "102.wav", np.zeros(4800, dtype=np.float32), 48000)
+
+            with manifest_path.open("w", encoding="utf-8", newline="") as f:
+                writer = csv.DictWriter(
+                    f,
+                    fieldnames=["clip_id", "primary_candidate_category", "license", "uploader"],
+                )
+                writer.writeheader()
+                writer.writerow(
+                    {
+                        "clip_id": "101",
+                        "primary_candidate_category": "Human Distress",
+                        "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+                        "uploader": "user_a",
+                    }
+                )
+                writer.writerow(
+                    {
+                        "clip_id": "102",
+                        "primary_candidate_category": "Emergency Signals",
+                        "license": "http://creativecommons.org/licenses/by/3.0/",
+                        "uploader": "user_b",
+                    }
+                )
+
+            out_csv = root / "preds.csv"
+            out_json = root / "summary.json"
+            summary = evaluate_pilot_manifest(
+                manifest_path=manifest_path,
+                audio_dir=audio_dir,
+                predictor=predictor,
+                output_csv=out_csv,
+                output_summary_json=out_json,
+            )
+            self.assertAlmostEqual(summary["top_1_accuracy"], 0.5, places=5)
+            self.assertAlmostEqual(summary["top_5_accuracy"], 1.0, places=5)
+            self.assertEqual(len(summary["misclassified_samples"]), 1)
+            self.assertEqual(summary["misclassified_samples"][0]["clip_id"], "102")
+            self.assertIn("Human Distress", summary["per_category_accuracy"])
+            self.assertIn("Emergency Signals", summary["confusion_matrix"])
+            self.assertIn("Human Distress", summary["prediction_distribution"])
+            self.assertTrue(out_csv.is_file())
+            self.assertTrue(out_json.is_file())
+            loaded_json = json.loads(out_json.read_text(encoding="utf-8"))
+            self.assertEqual(loaded_json["evaluated_count"], 2)
+            self.assertEqual(loaded_json["labeled_count"], 2)
+
+    def test_evaluate_excludes_unlabeled_clips_from_accuracy(self) -> None:
+        import soundfile as sf
+
+        backend = MockCLAPBackend(embedding_dim=8)
+        encoder = CLAPEncoder(model=CLAPModelWrapper(backend=backend))
+        predictor = CLAPPredictor(encoder=encoder)
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            manifest_path = root / "mixed_manifest.csv"
+            audio_dir = root / "audio"
+            audio_dir.mkdir()
+
+            # 1: valid target + audio present; 2: empty target + audio present; 3: valid target + missing audio
+            sf.write(audio_dir / "201.wav", np.zeros(4800, dtype=np.float32), 48000)
+            sf.write(audio_dir / "202.wav", np.zeros(4800, dtype=np.float32), 48000)
+
+            with manifest_path.open("w", encoding="utf-8", newline="") as f:
+                writer = csv.DictWriter(
+                    f, fieldnames=["clip_id", "primary_candidate_category"]
+                )
+                writer.writeheader()
+                writer.writerow({"clip_id": "201", "primary_candidate_category": "Human Distress"})
+                writer.writerow({"clip_id": "202", "primary_candidate_category": ""})
+                writer.writerow({"clip_id": "203", "primary_candidate_category": "Emergency Signals"})
+
+            summary = evaluate_pilot_manifest(
+                manifest_path=manifest_path,
+                audio_dir=audio_dir,
+                predictor=predictor,
+            )
+            self.assertEqual(summary["total_rows"], 3)
+            self.assertEqual(summary["evaluated_count"], 2)
+            self.assertEqual(summary["labeled_count"], 1)
+            self.assertEqual(summary["missing_count"], 1)
+            self.assertEqual(summary["missing_clips"], ["203"])
+            self.assertAlmostEqual(summary["top_1_accuracy"], 1.0, places=5)
+            self.assertAlmostEqual(summary["top_5_accuracy"], 1.0, places=5)
+            self.assertAlmostEqual(summary["coarse_category_match_rate"], 1.0, places=5)
+            self.assertEqual(len(summary["predictions"]), 2)
+            unlabeled_pred = next(
+                p for p in summary["predictions"] if p["clip_id"] == "202"
+            )
+            self.assertEqual(unlabeled_pred["target_category"], "")
+            self.assertFalse(unlabeled_pred["coarse_category_match"])
+            self.assertGreaterEqual(unlabeled_pred["inference_time_sec"], 0.0)
+
+            expected_avg = sum(
+                p["inference_time_sec"] for p in summary["predictions"]
+            ) / 2.0
+            self.assertAlmostEqual(
+                summary["avg_inference_time_sec"], expected_avg, places=5
+            )
+            self.assertEqual(sum(summary["prediction_distribution"].values()), 2)
 
 
 if __name__ == "__main__":

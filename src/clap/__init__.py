@@ -11,14 +11,18 @@ from src.clap.inference import (
     CLAPPredictor,
     compute_cosine_similarities,
     evaluate_pilot_manifest,
+    export_predictions_csv,
     rank_prompts_and_categories,
 )
 from src.clap.model import (
     CHECKPOINT_REGISTRY,
     DEFAULT_CHECKPOINT,
+    DEFAULT_LOCAL_CHECKPOINT_PATH,
     CLAPBackend,
     CLAPConfig,
     CLAPModelWrapper,
+    get_gpu_memory_info,
+    resolve_device,
 )
 from src.clap.prompts import (
     DISASTER_CATEGORIES,
@@ -46,6 +50,7 @@ __all__ = [
     "CLAPModelWrapper",
     "CLAPPredictor",
     "DEFAULT_CHECKPOINT",
+    "DEFAULT_LOCAL_CHECKPOINT_PATH",
     "DISASTER_CATEGORIES",
     "DISASTER_PROMPTS",
     "NON_DISASTER_CATEGORY",
@@ -54,11 +59,14 @@ __all__ = [
     "compute_cosine_similarities",
     "cosine_similarity_matrix",
     "evaluate_pilot_manifest",
+    "export_predictions_csv",
     "flatten_prompts",
     "get_category_prompts",
+    "get_gpu_memory_info",
     "get_prompt_entries",
     "l2_normalize",
     "load_mono_audio",
     "rank_prompts_and_categories",
+    "resolve_device",
     "validate_mono_audio",
 ]
