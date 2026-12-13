@@ -1,0 +1,88 @@
+{
+  "foa_dir": "data\\raw\\starss23\\foa_dev\\foa_dev",
+  "metadata_dir": "data\\raw\\starss23\\metadata_dev\\metadata_dev",
+  "frame_hop_sec": 0.1,
+  "status": "FAILED",
+  "total_wav_files": 168,
+  "total_csv_files": 168,
+  "matched_pairs": 168,
+  "missing_csv_counterparts": [],
+  "missing_wav_counterparts": [],
+  "invalid_wav_files": [],
+  "invalid_csv_files": [],
+  "unexpected_wav_partitions": [],
+  "unexpected_csv_partitions": [],
+  "sample_rate_distribution": {
+    "24000": 168
+  },
+  "channel_distribution": {
+    "4": 168
+  },
+  "format_distribution": {
+    "WAV": 168
+  },
+  "subtype_distribution": {
+    "PCM_16": 168
+  },
+  "partition_statistics": {
+    "dev-train-sony": {
+      "wav_files": 40,
+      "csv_files": 40,
+      "matched_pairs": 40,
+      "missing_csv": 0,
+      "missing_wav": 0,
+      "invalid_wav": 0,
+      "invalid_csv": 0,
+      "frame_alignment_errors": 0,
+      "total_duration_sec": 4594.3,
+      "total_annotation_rows": 64108
+    },
+    "dev-train-tau": {
+      "wav_files": 50,
+      "csv_files": 50,
+      "matched_pairs": 50,
+      "missing_csv": 0,
+      "missing_wav": 0,
+      "invalid_wav": 0,
+      "invalid_csv": 0,
+      "frame_alignment_errors": 0,
+      "total_duration_sec": 10338.653,
+      "total_annotation_rows": 117325
+    },
+    "dev-test-sony": {
+      "wav_files": 30,
+      "csv_files": 30,
+      "matched_pairs": 30,
+      "missing_csv": 0,
+      "missing_wav": 0,
+      "invalid_wav": 0,
+      "invalid_csv": 0,
+      "frame_alignment_errors": 0,
+      "total_duration_sec": 2780.3,
+      "total_annotation_rows": 47642
+    },
+    "dev-test-tau": {
+      "wav_files": 48,
+      "csv_files": 48,
+      "matched_pairs": 48,
+      "missing_csv": 0,
+      "missing_wav": 0,
+      "invalid_wav": 0,
+      "invalid_csv": 0,
+      "frame_alignment_errors": 1,
+      "total_duration_sec": 8813.701,
+      "total_annotation_rows": 108202
+    }
+  },
+  "failures_count": 1,
+  "failures": [
+    {
+      "key": "dev-test-tau/fold4_room16_mix005",
+      "errors": [
+        "Frame index 505 (50.5s) exceeds audio duration 47.789s"
+      ]
+    }
+  ],
+  "warnings_count": 0,
+  "warnings": []
+}
