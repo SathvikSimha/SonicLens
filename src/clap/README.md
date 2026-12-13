@@ -1,6 +1,6 @@
 # SonicLens — CLAP Module
 
-> **Status:** Phase 2 — Configurable CLAP Inference Module Implemented (Mock-Tested)
+> **Status:** Phase 3 — Real LAION-CLAP Backend Integrated & 60-Clip Pilot Baseline Evaluated (`.venv-clap`)
 >
 > **Important:** `import src.clap` does **not** require `laion_clap` or `torch` to be installed. Those dependencies are only imported lazily when real checkpoint inference is invoked.
 
@@ -37,8 +37,9 @@ src/clap/
 
 - **Channel format:** **Mono** audio only. Multichannel inputs are rejected by `validate_mono_audio` so original multichannel recordings remain preserved for SELD.
 - **Sample rate:** **48,000 Hz (48 kHz)**.
-- **Recommended checkpoint:** `630k-audioset-fusion-best.pt` (`enable_fusion=True`), supporting variable-length audio clips and broad environmental/emergency sound coverage.
-- **Limitations:** Cosine similarity scores are **not** calibrated probabilities, CLAP does **not** output exact event timestamps or spatial direction of arrival (DOA), and FSD50K broad sound classes are coarse proxies rather than confirmed disaster events.
+- **Verified local checkpoint:** `models/clap/630k-audioset-best.pt` (`HTSAT-tiny`, `enable_fusion=False`, SHA-256: `8053C9775516AF2F4902E1E8281E356CC1BF7A85E8B761908170767B77C3F037`).
+- **Environment & commands (`.venv-clap`):** `PyTorch 2.14.1+cu130`, `laion_clap 1.1.7`, `numpy 1.26.4`, `librosa 0.11.0`. Run single-clip inference via `.\.venv-clap\Scripts\python.exe scripts/run_clap_single_clip.py --clip-id 364481` or pilot evaluation via `.\.venv-clap\Scripts\python.exe scripts/run_clap_pilot_eval.py`.
+- **Limitations:** Cosine similarity scores are **not** calibrated probabilities, CLAP is **not** a trained six-class classifier (weak similarities still yield an argmax category), `enable_fusion=False` crops clips `> 10 s` to a single 10 s window (`rand_trunc`), CLAP does **not** output exact event timestamps or spatial direction of arrival (DOA), and FSD50K broad sound classes are general-purpose proxies rather than confirmed disaster events.
 
 ---
 

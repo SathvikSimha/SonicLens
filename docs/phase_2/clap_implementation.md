@@ -1,99 +1,135 @@
-# Phase 2 — CLAP Model & Inference Implementation
+# Phase 3 — Real LAION-CLAP Integration, Inference & Pilot Evaluation
 
-> **Status:** Implemented & Mock-Tested (`tests/test_clap_inference.py`: 19 tests passing)
-> **Scope:** Configurable CLAP module under `src/clap/` without downloading checkpoints or running live model weights in this phase.
-
----
-
-## 1. LAION-CLAP Checkpoint Comparison & Recommendation
-
-### Comparison Across Candidate Checkpoints
-
-All five candidate checkpoints expect **mono 48,000 Hz (48 kHz)** audio waveforms and use `laion_clap.CLAP_Module` + PyTorch for inference.
-
-| Checkpoint | Domain / Training Data | Audio Compatibility & Duration | Model Size / Compute | Inference Requirements | Hardware & Integration |
-|---|---|---|---|---|---|
-| **`630k-audioset-fusion-best.pt`** *(Recommended)* | LAION-Audio-630k + AudioSet | Mono 48 kHz; **variable-length** via feature fusion (`enable_fusion=True`) | `HTSAT-tiny` + attentional feature fusion (moderate overhead over non-fusion) | `enable_fusion=True`, `amodel="HTSAT-tiny"` (verify against release notes on download) | Runs on CPU (single-clip/pilot) or CUDA GPU; default fusion checkpoint in `laion_clap` |
-| `630k-audioset-best.pt` | LAION-Audio-630k + AudioSet | Mono 48 kHz; **< 10 s** fixed window (`enable_fusion=False`) | `HTSAT-tiny` (lowest compute/memory among AudioSet variants) | `enable_fusion=False`, `amodel="HTSAT-tiny"` | Easy CPU/GPU integration, but requires pre-chunking clips > 10 s |
-| `630k-fusion-best.pt` | LAION-Audio-630k only | Mono 48 kHz; **variable-length** via feature fusion | `HTSAT-tiny` + feature fusion | `enable_fusion=True`, `amodel="HTSAT-tiny"` | Easy integration, but lacks AudioSet acoustic event coverage |
-| `630k-best.pt` | LAION-Audio-630k only | Mono 48 kHz; **< 10 s** fixed window | `HTSAT-tiny` | `enable_fusion=False`, `amodel="HTSAT-tiny"` | Easy integration, but lacks both AudioSet coverage and variable-length fusion |
-| `music_speech_audioset_epoch_15_esc_89.98.pt` | Music + Speech + AudioSet + LAION-Audio-630k | Mono 48 kHz; check release notes for exact duration/fusion flags | Larger audio encoder (`HTSAT-base`), highest memory & latency | `amodel="HTSAT-base"` (must verify exact `enable_fusion` flag before loading) | Heavier for CPU inference; tuned primarily for music/speech benchmarks |
-
-### Recommended Checkpoint: `630k-audioset-fusion-best.pt`
-
-**Rationale:**
-1. **Variable-length disaster & FSD50K audio compatibility:** Real-world disaster recordings and FSD50K pilot clips vary in duration (including clips longer than 10 seconds). Feature fusion (`enable_fusion=True`) blends global and local segment features without requiring hard < 10 s truncation.
-2. **Broad environmental & emergency sound coverage:** Training on both LAION-Audio-630k and AudioSet provides coverage of sirens, alarms, screams/shouts, explosions, rushing water, wind/thunder, and heavy machinery.
-3. **Balanced compute & easy integration:** Uses the lighter `HTSAT-tiny` backbone (feasible on CPU for pilot evaluation and fast on GPU) and is a first-class default fusion preset in `laion_clap`.
+> **Status:** Implemented, unit-tested (mocked tests), and **60-clip FSD50K pilot baseline executed** on `cuda:0` in `.venv-clap`.
+> **Hardware Target:** NVIDIA GeForce RTX 3050 Laptop GPU (4 GB VRAM, CUDA) with automatic CPU fallback.
 
 ---
 
-## 2. Module Design (`src/clap/`)
+## 1. CLAP Architecture in SonicLens
 
-The implementation separates configuration/lazy loading, audio/text encoding, prompt definitions, and cosine-similarity ranking:
+SonicLens uses a dual-encoder **LAION-CLAP** model (`HTSAT-tiny` audio encoder + `RoBERTa` text encoder) wrapped in a lazy-loading, dependency-injectable architecture under `src/clap/`:
 
-- **`src/clap/prompts.py`**:
-  - Defines `DISASTER_CATEGORIES` (`Human Distress`, `Emergency Signals`, `Explosions and Impacts`, `Water-related Events`, `Weather Events`, `Rescue and Machinery`) and `NON_DISASTER_CATEGORY` (`Non-Disaster Ambient`).
-  - Maps each category to curated natural-language descriptions from `docs/phase_1/initial_disaster_audio_descriptions.md`.
-  - Exposes `PromptEntry`, `get_category_prompts()`, `get_prompt_entries()`, and `flatten_prompts()`.
 - **`src/clap/model.py`**:
-  - Defines `CHECKPOINT_REGISTRY` and `CLAPConfig` (with `CLAPConfig.from_checkpoint_preset(...)`).
-  - Implements `CLAPModelWrapper` with **lazy importing** of `laion_clap` so `import src.clap` works without `torch` or `laion_clap` installed.
-  - Supports dependency injection via `backend=...` or `module_factory=...` for deterministic unit testing.
+  - `CLAPConfig` & `CHECKPOINT_REGISTRY` (`CLAPConfig()` defaults `checkpoint_path` to `models/clap/630k-audioset-best.pt` for `DEFAULT_CHECKPOINT`, and `None` for fusion/other presets unless explicitly supplied)
+  - `resolve_device()` (validates CUDA availability and explicit `cuda:<idx>` against `torch.cuda.device_count()`, with optional CPU fallback) & `get_gpu_memory_info()`
+  - `CLAPModelWrapper` — lazily imports `laion_clap`, sets `HF_HUB_OFFLINE=1` / `TRANSFORMERS_OFFLINE=1` for cached tokenizers when offline, validates local checkpoint path, calls `.eval()`, and executes embeddings inside `torch.inference_mode()`. Preserves `CLAPBackend` DI for unit testing (reporting `"unknown"` if an injected backend uses `device="auto"` without exposing `.device`).
 - **`src/clap/encoder.py`**:
-  - `CLAPEncoder` validates mono 48,000 Hz audio via `validate_mono_audio()` (rejecting multichannel inputs so multichannel recordings remain preserved for SELD), delegates encoding to `CLAPModelWrapper`, and L2-normalizes embeddings.
-- **`src/clap/inference.py`**:
-  - `compute_cosine_similarities()` and `rank_prompts_and_categories()` (supporting `"max"` and `"mean"` category aggregation).
-  - `CLAPPredictor` produces `CLAPInferenceResult` with the structured fields:
-    - `clip_id`
-    - `predicted_category`
-    - `matched_description`
-    - `similarity_score`
-    - `ranked_alternatives`
-  - `evaluate_pilot_manifest()` runs batch evaluation over `outputs/fsd50k_selection/pilot_manifest.csv`.
+  - `CLAPEncoder` — validates mono 48,000 Hz waveforms and L2-normalizes audio/text embeddings.
 - **`src/clap/utils.py`**:
-  - `l2_normalize()`, `cosine_similarity_matrix()`, `validate_mono_audio()`, and lazy `load_mono_audio()`.
-- **`src/clap/__init__.py`**:
-  - Clean public exports without triggering `torch` or `laion_clap` imports.
+  - `load_mono_audio()` — reuses `src/audio_processing/` (`load_audio` → `resample_audio(res_type="soxr_hq")` → `create_mono_derivative(mode="mean")` → `validate_mono_audio`) to convert any input WAV (including 44.1 kHz FSD50K clips) into mono 48 kHz `float32` without modifying original files. On mono 44.1 kHz FSD50K WAVs, this matches `librosa.load(sr=48000, mono=True)` bit-for-bit (`max_abs_diff = 0.0`); on multichannel inputs, channel averaging occurs after resampling.
+- **`src/clap/prompts.py`**:
+  - `DISASTER_PROMPTS` across the 6 SonicLens categories + optional `NON_DISASTER_PROMPTS`.
+- **`src/clap/inference.py`**:
+  - `CLAPPredictor`, `compute_cosine_similarities()`, `rank_prompts_and_categories()`, `export_predictions_csv()`, and `evaluate_pilot_manifest()`.
 
 ---
 
-## 3. Example Inference Commands
+## 2. Model Selection, Configuration & Checkpoint Information
 
-> **Prerequisite for live inference:** A separate inference environment (or updated `.venv`) with `torch`, `laion-clap`, and the downloaded `630k-audioset-fusion-best.pt` checkpoint. Note that `laion-clap`'s PyPI metadata specifies `numpy < 2.0.0`, whereas the current Phase 2 `.venv` has `numpy 2.2.6` — verify dependency compatibility before installing `laion-clap`.
+| Field | Value |
+|---|---|
+| **Model** | LAION-CLAP |
+| **Architecture (`amodel`)** | `HTSAT-tiny` |
+| **Feature Fusion (`enable_fusion`)** | `False` (disabled) |
+| **Checkpoint Path** | `models/clap/630k-audioset-best.pt` |
+| **Checkpoint SHA-256** | `8053C9775516AF2F4902E1E8281E356CC1BF7A85E8B761908170767B77C3F037` |
+| **Input Audio** | Mono, 48,000 Hz (`float32`) |
+| **Execution Device** | `cuda:0` (with automatic fallback to `cpu`) |
 
-### Run Mocked Unit Tests (Works Today in `.venv`)
+> **Note:** `630k-audioset-fusion-best.pt` remains documented in `CHECKPOINT_REGISTRY` as a future variable-length option, while `630k-audioset-best.pt` is the verified local checkpoint on disk.
+
+---
+
+## 3. Environment Activation & Dependencies
+
+Real CLAP inference runs in the isolated `.venv-clap` environment (leaving `.venv` untouched):
 
 ```powershell
-E:\SonicLens\.venv\Scripts\python.exe -m unittest tests/test_clap_inference.py -v
+E:\SonicLens\.venv-clap\Scripts\Activate.ps1
 ```
 
-### Single-Clip Zero-Shot Inference (Once Checkpoint & `laion-clap` Are Available)
+Verified installed versions in `.venv-clap`:
+
+| Component | Version |
+|---|---|
+| Python | 3.10.11 |
+| PyTorch | 2.14.1+cu130 |
+| NumPy | 1.26.4 |
+| LAION-CLAP | 1.1.7 |
+| Librosa | 0.11.0 |
+
+---
+
+## 4. Single-Clip Inference Procedure
+
+Run [scripts/run_clap_single_clip.py](../../scripts/run_clap_single_clip.py) on one FSD50K pilot clip (e.g. `364481`):
 
 ```powershell
-E:\SonicLens\.venv\Scripts\python.exe -c "from src.clap import CLAPConfig, CLAPEncoder, CLAPModelWrapper, CLAPPredictor; cfg = CLAPConfig.from_checkpoint_preset('630k-audioset-fusion-best.pt', checkpoint_path='checkpoints/630k-audioset-fusion-best.pt', device='cpu'); predictor = CLAPPredictor(encoder=CLAPEncoder(CLAPModelWrapper(cfg)), include_non_disaster=True); print(predictor.predict_from_file('sample_001', 'path/to/mono_48k.wav').to_dict())"
+E:\SonicLens\.venv-clap\Scripts\python.exe scripts/run_clap_single_clip.py --clip-id 364481
+```
+
+Or specify an explicit WAV path and device:
+
+```powershell
+E:\SonicLens\.venv-clap\Scripts\python.exe scripts/run_clap_single_clip.py `
+  --audio-path data/raw/fsd50k_pilot/364481.wav `
+  --checkpoint models/clap/630k-audioset-best.pt `
+  --device cuda:0
+```
+
+Outputs execution device, CUDA VRAM usage, inference time, ground-truth category (from `pilot_manifest.csv`), predicted category, and the top 5 matching descriptions with cosine similarity scores.
+
+---
+
+## 5. Batch Pilot Evaluation Procedure
+
+Run [scripts/run_clap_pilot_eval.py](../../scripts/run_clap_pilot_eval.py) across all 60 clips in `outputs/fsd50k_selection/pilot_manifest.csv` (or the minimal Git-trackable `outputs/fsd50k_selection/pilot_reproducibility_manifest.csv`):
+
+```powershell
+.\.venv-clap\Scripts\python.exe scripts/run_clap_pilot_eval.py `
+  --manifest outputs/fsd50k_selection/pilot_manifest.csv `
+  --audio-dir data/raw/fsd50k_pilot `
+  --checkpoint models/clap/630k-audioset-best.pt `
+  --device auto `
+  --output-csv outputs/clap_pilot/phase3_baseline_predictions.csv `
+  --output-summary outputs/clap_pilot/phase3_baseline_summary.json
 ```
 
 ---
 
-## 4. FSD50K Pilot Evaluation Workflow
+## 6. Evaluation Metrics, Observed Pilot Baseline & Output Formats
 
-The Phase 2 pilot manifest at `outputs/fsd50k_selection/pilot_manifest.csv` contains **60 rows** across the 6 SonicLens disaster categories (`Emergency Signals`, `Explosions and Impacts`, `Human Distress`, `Rescue and Machinery`, `Water-related Events`, `Weather Events`), with columns including `clip_id` and `primary_candidate_category`.
+`evaluate_pilot_manifest()` computes:
+- `evaluated_count` (all processed clips) vs. `labeled_count` (processed clips with a non-empty ground-truth category, used as the accuracy denominator)
+- **Top-1 accuracy** (`top_1_accuracy`) and **Top-5 category accuracy** (`top_5_accuracy`)
+- **Per-category accuracy** (`per_category_accuracy`) across the 6 SonicLens categories
+- **Confusion matrix** (`confusion_matrix`), **misclassified samples** (`misclassified_samples`), and **prediction distribution** (`prediction_distribution`)
+- **Per-file audio processing and encoding time** (`avg_inference_time_sec`) and **total evaluation time** (`total_evaluation_time_sec`)
 
-Once FSD50K audio files are downloaded locally and preprocessed to mono 48 kHz `.wav` files named `<clip_id>.wav`:
+### Observed 60-Clip Pilot Baseline Results
 
-```powershell
-E:\SonicLens\.venv\Scripts\python.exe -c "import json; from src.clap import CLAPConfig, CLAPEncoder, CLAPModelWrapper, CLAPPredictor, evaluate_pilot_manifest; cfg = CLAPConfig.from_checkpoint_preset('630k-audioset-fusion-best.pt', checkpoint_path='checkpoints/630k-audioset-fusion-best.pt'); predictor = CLAPPredictor(encoder=CLAPEncoder(CLAPModelWrapper(cfg))); summary = evaluate_pilot_manifest('outputs/fsd50k_selection/pilot_manifest.csv', 'data/fsd50k_pilot_48k_mono', predictor); print(json.dumps({k: v for k, v in summary.items() if k != 'predictions'}, indent=2))"
-```
+Detailed analysis is documented in [clap_pilot_evaluation_report.md](clap_pilot_evaluation_report.md):
+- **Evaluated / Labelled clips:** `60 / 60` (`0` missing)
+- **Top-1 accuracy:** `75.00%` (`45 / 60`) | **Top-5 accuracy:** `96.67%` (`58 / 60`)
+- **Warm-run average audio processing and encoding time (clips 2–60):** `0.094590 s/clip` (first clip `4.738032 s` due to initialization/warm-up; all-clip mean `0.171981 s/clip`)
+- **Total evaluation time:** `45.106289 s` on `cuda:0`
 
-The evaluation runner reports `total_rows`, `evaluated_count`, `missing_count`, `coarse_category_matches`, `coarse_category_match_rate`, and per-clip structured predictions.
+**Output files (gitignored local evaluation artifacts):**
+- `outputs/clap_pilot/phase3_baseline_predictions.csv` — Columns: `clip_id`, `target_category`, `predicted_category`, `top_1_match`, `top_5_match`, `matched_description`, `similarity_score`, `top_5_alternatives` (JSON), `license`, `uploader`, `inference_time_sec`, `device`.
+- `outputs/clap_pilot/phase3_baseline_summary.json` — Aggregate metrics, confusion matrix, and misclassified clip list.
 
 ---
 
-## 5. Explicit Limitations
+- **Limitations & Long-Audio Handling (`enable_fusion=False`):**
+  - Inspecting `laion_clap.CLAP_Module.get_audio_embedding_from_data` (`laion_clap 1.1.7`) confirms that `enable_fusion=False` uses `max_len=480000` (10.0 s at 48 kHz) with `data_filling="repeatpad"` for shorter clips and `data_truncating="rand_trunc"` for clips longer than 10 seconds.
+  - Because `rand_trunc` selects a single 10-second crop rather than splitting or aggregating multiple windows, recordings longer than 10 seconds (up to ~28.19 s in the FSD50K pilot) are **not** processed in full. A separate multi-window segmentation or `enable_fusion=True` comparison is recommended as future work.
+  - `CLAPPredictor.predict_from_file()` timing measures `encode_audio_file()` (audio loading, resampling to 48 kHz mono, and audio embedding generation); text embeddings are prepared before the timer starts, and cosine similarity plus category ranking occur after the timer stops.
 
-1. **Similarity scores are not calibrated probabilities:** Cosine similarity values in `[-1, 1]` (and any relative ranking over candidate prompts) measure vector alignment against the supplied text prompts, not calibrated posterior probabilities of an event occurring.
-2. **No exact event timestamps:** CLAP produces clip/segment-level semantic embeddings and does not output fine-grained onset/offset timestamps.
-3. **No spatial direction or distance:** CLAP operates on mono audio and cannot estimate direction of arrival (DOA) or source distance; **SELD** remains a separate required component in SonicLens.
-4. **Broad sound classes are not confirmed disaster events:** Matching an FSD50K sound class (e.g., `Screaming`, `Splash_and_splatter`, `Siren`) or a high CLAP similarity score indicates acoustic similarity to a broad sound category, not confirmation of an active real-world disaster.
-5. **Prompt sensitivity & overlapping sources:** Scores depend on prompt phrasing and can be degraded by simultaneous background noise (wind, rain, traffic, machinery).
+## 7. Known Limitations
+
+1. **Cosine similarity ≠ calibrated probability:** Scores in `[-1, 1]` measure relative embedding alignment against the supplied prompts, not calibrated posterior probabilities.
+2. **Not a trained 6-class classifier:** Zero-shot matching compares against curated text descriptions; `argmax` forces a category even when all similarities are weak.
+3. **Non-fusion 10 s window (`rand_trunc` / `repeatpad`):** `630k-audioset-best.pt` (`enable_fusion=False`) crops clips `> 10 s` to a single 10 s window (`rand_trunc`) and repeat-pads clips `< 10 s`, rather than performing multi-window aggregation.
+4. **No timestamps or spatial localisation:** CLAP does not output event onset/offset times or direction of arrival (DOA); SELD remains a separate component.
+5. **FSD50K dataset limitations:** FSD50K contains general-purpose weak clip-level labels (not verified disaster-event ground truth), *Water-related Events* and *Rescue and Machinery* rely on approximate proxy labels, and several pilot clips are domestic/Foley sounds.
+6. **4 GB VRAM constraint:** Load only one `CLAPModelWrapper` instance per process, reuse cached text embeddings (`prepare_text_embeddings()`), and avoid concurrent real CLAP processes.

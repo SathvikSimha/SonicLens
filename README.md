@@ -1,25 +1,23 @@
 # SonicLens — AI-Powered Spatial Audio Intelligence for Disaster Response
 
-SonicLens is an AI-powered spatial audio intelligence system designed to analyse environmental and disaster-related audio. It combines digital audio signal processing, semantic audio-text matching (**CLAP**), and spatial sound event localization and detection (**SELD**) to help disaster-response teams identify critical acoustic events and their spatial origins.
+SonicLens is an AI-powered spatial audio intelligence system designed to analyse environmental and disaster-related audio. It combines digital audio signal processing, zero-shot audio-text semantic matching (**CLAP**), and spatial sound event localization and detection (**SELD**) to help disaster-response teams identify critical acoustic events and their spatial origins.
 
-> **Scope Note:** This README distinguishes between the **intended end-to-end system** and **currently implemented Phase 1 / Phase 2 functionality**. Components in Phases 3–5 and unstarted Phase 2 member tasks are not yet complete.
+> **Scope Note:** This README distinguishes between **completed Phase 1–3 components** and **planned Phase 3–5 work**. No Phase 4/5 integration, dense Multi-ACCDOA label generation, or CRNN SELD model training is implemented yet.
 
 ---
 
 ## Core Components
 
-| Component | Location | Role in SonicLens |
+| Component | Location | Current Role & Status |
 |---|---|---|
-| **Audio Processing** | `src/audio_processing/` | Loads mono/multichannel audio in channels-first `(channels, samples)` format, resamples per channel, segments with overlap, extracts STFT and log-Mel spectrograms, and creates separate mono derivatives for CLAP while preserving multichannel audio for SELD. |
-| **CLAP** *(Contrastive Language-Audio Pretraining)* | `src/clap/` | Matches mono audio segments against natural-language disaster descriptions via shared audio-text embeddings and cosine similarity. |
-| **SELD** *(Sound Event Localization and Detection)* | `src/seld/` | Planned component to detect sound event classes, temporal onset/offset timestamps, and spatial direction of arrival (DOA) from multichannel spatial audio. |
-| **Integration & Application Layer** | `src/integration/` | Planned pipeline and application layer (API/UI) combining CLAP semantic matching with SELD spatial localisation for disaster-response situational awareness. |
+| **Audio Processing** | `src/audio_processing/` | **Implemented (Phase 2 & 3):** Channels-first `(channels, samples)` loading, per-channel resampling, overlapping segmentation, STFT/log-Mel extraction, separate CLAP mono derivatives, and DCASE 2023-compatible STARSS23 FOA feature extraction `(7, 64, T_feat)`. |
+| **CLAP** *(Contrastive Language-Audio Pretraining)* | `src/clap/` | **Implemented (Phase 3 Baseline):** Lazy-loaded LAION-CLAP wrapper (`630k-audioset-best.pt`, `HTSAT-tiny`, `enable_fusion=False`), 48 kHz mono encoding, curated prompts across 6 disaster categories, cosine-similarity ranking, and pilot evaluation. |
+| **SELD** *(Sound Event Localization and Detection)* | `src/seld/` | **Dataset & Config Ready (Phase 2); Model Pending (Phase 3):** STARSS23 CSV parser, DOA Cartesian conversion, and baseline YAML config (`seld_baseline_config.yaml`). CRNN SELD model training/evaluation is still planned. |
+| **Integration & Application Layer** | `src/integration/` | **Alignment Adapter Implemented (Phase 3); Fusion/API/UI Planned (Phase 4):** `starss23_alignment.py` aligns `(T_feat, 7, 64)` FOA features with 100 ms STARSS23 annotations (`5:1` ratio). CLAP–SELD fusion, API, and UI belong to Phase 4. |
 
 ---
 
-## Target Sound Categories
-
-SonicLens targets six disaster-response sound categories:
+## Target Disaster Sound Categories (CLAP)
 
 1. **Human Distress** — shouting, screaming, calling for help, crying
 2. **Emergency Signals** — emergency sirens, warning alarms
@@ -30,49 +28,39 @@ SonicLens targets six disaster-response sound categories:
 
 ---
 
-## Five-Phase Project Roadmap
+## Five-Phase Project Roadmap & Current Progress
 
-1. **Phase 1: Research and Project Setup** — Literature review, architecture design, audio input specification, and demonstration preprocessing code.
-2. **Phase 2: Dataset Preparation and Preprocessing** — Reusable audio preprocessing pipeline, dataset metadata selection, category mapping, text descriptions, audio-label-description associations, and SELD/application dataset setup.
-3. **Phase 3: Individual Model Development** — Standalone CLAP inference/evaluation and SELD model development/evaluation.
-4. **Phase 4: Model Integration and Application Development** — Combining CLAP and SELD outputs into a unified pipeline, backend API, and user interface.
-5. **Phase 5: Testing, Evaluation and Final Delivery** — End-to-end system testing, benchmarking, and final project delivery.
-
----
-
-## Current Project Status
-
-- **Phase 1 (Research and Project Setup):** **Completed** (`docs/phase_1/` research documents and `src/audio_processing/preprocessing_demo.py`).
-- **Phase 2 — Member 1 (Audio Processing Pipeline):** **Completed and committed** (`src/audio_processing/`, `tests/test_audio_processing_pipeline.py`, `docs/phase_2/audio_processing_pipeline.md`, `docs/phase_2/member_1_phase_2_completion.md`).
-- **Phase 2 — Member 2 (CLAP Dataset Preparation):** **Completed and committed** (`scripts/select_fsd50k_metadata.py`, `scripts/create_pilot_manifest.py`, `scripts/prepare_pilot_extraction.py`, `scripts/prepare_clap_dataset.py`, `outputs/fsd50k_selection/`, `tests/test_member_2_phase_2_dataset.py`, `docs/phase_2/clap_dataset_preparation.md`, `docs/phase_2/member_2_phase_2_completion.md`).
-- **Phase 2 — SELD & STARSS23 Preparation:** **Completed (Dataset Download Optional/Manual)** (`src/seld/config/seld_baseline_config.yaml`, `src/seld/dataset_loader.py`, `notebooks/starss23_dataset_exploration.ipynb`, `docs/phase_2/starss23_annotation_analysis.md`, `tests/test_seld_dataset.py`, `docs/phase_2/seld_dataset_preparation_completion.md`).
-- **Phase 2 — Dataset Metadata, Backend & Frontend:** **Completed and verified** (`datasets/metadata.csv`, `scripts/generate_dataset_metadata.py`, `backend/`, `frontend/`, `docs/AUDIO_INPUT_SPECIFICATION.md`, `docs/API_RESPONSE_SPECIFICATION.md`, `docs/project_structure.md`, `docs/phase_2/app_and_metadata_completion.md`).
+1. **Phase 1: Research and Project Setup — Completed**
+   - Literature review, system architecture, audio specification, initial disaster descriptions, SELD research (`docs/phase_1/`), and Phase 1 demo (`src/audio_processing/preprocessing_demo.py`).
+2. **Phase 2: Dataset Preparation and Preprocessing — Core Audio & CLAP Data Completed**
+   - Audio preprocessing pipeline (`src/audio_processing/`), FSD50K metadata selection, 60-clip pilot manifest & extraction helper, 30 structured text descriptions, and audio-label-description associations (`docs/phase_2/`).
+   - STARSS23 baseline configuration and annotation parser (`src/seld/dataset_loader.py`).
+3. **Phase 3: Individual Model Development — In Progress**
+   - **Completed:** Real LAION-CLAP integration (`630k-audioset-best.pt`), single-clip & 60-clip pilot baseline evaluation (`75.00%` Top-1, `96.67%` Top-5 on `cuda:0`), STARSS23 dataset validation (`168/168` pairs), FOA `(7, 64, T_feat)` feature extraction, STARSS23 feature–annotation alignment `(T_feat, 7, 64)`, and dataset-wide alignment validation across all 168 recordings.
+   - **Remaining / Planned:** CRNN SELD baseline implementation and evaluation, further CLAP prompt/threshold/checkpoint experiments, and Transformer/Conformer comparisons.
+4. **Phase 4: Model Integration and Application Development — Planned**
+   - CLAP–SELD fusion, backend API, and user interface.
+5. **Phase 5: Testing, Evaluation and Final Delivery — Planned**
+   - End-to-end system testing, benchmarking, and final delivery.
 
 ---
 
 ## Dataset Information
 
-### CLAP Dataset Source: FSD50K
+### FSD50K (CLAP Zero-Shot Pilot)
+- **Metadata & Splits (`outputs/fsd50k_selection/`):** `dev_candidates.csv` (`8,055` clips, `train`/`val` preserved) and `eval_candidates.csv` (`3,114` clips), `0` overlap.
+- **60-Clip Pilot (`pilot_manifest.csv`, `pilot_reproducibility_manifest.csv`, `data/raw/fsd50k_pilot/`):** `60` unique `train` clips (`10` per category, `seed=42`, mono 44.1 kHz WAV) under `CC0 1.0` (`28`), `CC BY 3.0` (`27`), and `CC BY-NC 3.0` (`5`) licences (`ATTRIBUTION.md`). `pilot_reproducibility_manifest.csv` is the minimal 2-column (`clip_id,primary_candidate_category`) Git-trackable manifest.
+- **Structured Prompts & Associations:** `clap_text_descriptions.csv` / `.json` (`30` descriptions) and `pilot_audio_label_description.csv` / `.json` (`60` clip associations).
+- **Limitations:** FSD50K provides **weak clip-level general-purpose labels**, not disaster-specific ground truth. **Water-related Events** and **Rescue and Machinery** rely on approximate proxy labels, and several pilot clips are domestic/Foley sounds (e.g., pouring wine, washing machine, door slam). The 60-clip pilot is **not** representative of the full dataset or real-world disaster audio.
 
-- **Metadata & Splits:** Derived from FSD50K (`data/metadata/fsd50k/`), keeping `dev` (`train`/`val`) and `eval` strictly separate (`8,055` dev candidate clips and `3,114` eval candidate clips, `0` overlap).
-- **60-Clip Pilot Subset:** `outputs/fsd50k_selection/pilot_manifest.csv` selects 60 unique `train` clips (10 per category, `seed=42`) under `CC0 1.0` (28), `CC BY 3.0` (27), and `CC BY-NC 3.0` (5) licences (`ATTRIBUTION.md`). Audio files reside locally in `data/raw/fsd50k_pilot/`.
-- **Structured Text Descriptions & Associations:**
-  - `outputs/fsd50k_selection/clap_text_descriptions.csv` / `.json` — 30 structured descriptions (`DESC_001`–`DESC_030`: 26 disaster + 4 non-disaster ambient).
-  - `outputs/fsd50k_selection/pilot_audio_label_description.csv` / `.json` — links each pilot `clip_id` to its `audio_path`, original FSD50K labels, `label_match_type` (`direct`/`proxy`/`mixed`), SonicLens category, `description_ids`, `text_descriptions`, and attribution.
-- **Important Limitations:**
-  - FSD50K labels are **weak clip-level annotations** without event timestamps or spatial direction.
-  - Several mappings are **approximate acoustic proxies** rather than confirmed disaster recordings. Specifically, **Water-related Events** and **Rescue and Machinery** have limited direct FSD50K coverage and rely on approximate proxy labels.
-  - The 60-clip pilot is a small `train`-only development subset, **not** a complete or balanced training dataset.
-
-### SELD Dataset Source: STARSS23
-
-- **STARSS23** (*Sony-TAu Realistic Spatial Soundscapes 2023*, Zenodo Record `7880637`) is the spatial audio dataset for SELD (`docs/phase_1/seld_research.md`, `docs/phase_2/starss23_annotation_analysis.md`).
-- **Setup:** Download `foa_dev.zip`, `mic_dev.zip`, and `metadata_dev.zip` manually from `https://zenodo.org/records/7880637` and extract them into `datasets/starss23/` (see `datasets/starss23/README.md`).
-- **Unified Metadata:** `datasets/metadata.csv` (generated by `scripts/generate_dataset_metadata.py`) tracks FSD50K pilot, STARSS23, and disaster-audio references without duplicating audio files.
+### STARSS23 (SELD Spatial Audio)
+- **Dataset (`data/raw/starss23/`):** `168` matched 4-channel First-Order Ambisonics (FOA) WAV + 6-column CSV pairs across `dev-train-sony` (`40`), `dev-train-tau` (`50`), `dev-test-sony` (`30`), and `dev-test-tau` (`48`), all `24,000 Hz`, `PCM_16`.
+- **Temporal Alignment:** FOA features use a `20 ms` hop (`480` samples); STARSS23 annotations use `100 ms` frames (`5:1` ratio).
+- **Dataset-Wide Alignment Validation (`outputs/starss23_validation/`):** All `168/168` pairs aligned with `0` runtime failures; `16` out-of-range annotation records were dropped across `9` recordings (including the known upstream anomaly `dev-test-tau/fold4_room16_mix005` with trailing frames `502–505` past `47.789 s`), while preserving original dataset files.
 
 ---
 
-## Project Structure
+## Repository Structure
 
 ```text
 SonicLens/
@@ -84,137 +72,86 @@ SonicLens/
 ├── docs/
 │   ├── project_overview.md
 │   ├── system_architecture.md
-│   ├── diagrams/.gitkeep
-│   ├── phase_1/
-│   │   ├── audio_processing_research.md
-│   │   ├── clap_research.md
-│   │   ├── initial_audio_specification.md
-│   │   ├── initial_disaster_audio_descriptions.md
-│   │   └── seld_research.md
-│   └── phase_2/
-│       ├── audio_processing_pipeline.md
-│       ├── clap_dataset_preparation.md
-│       ├── fsd50k_pilot_extraction.md
-│       ├── member_1_phase_2_completion.md
-│       └── member_2_phase_2_completion.md
+│   ├── phase_1/                             # Phase 1 research & specifications
+│   ├── phase_2/                             # Pipeline, dataset, CLAP docs & pilot report
+│   └── phase_3/
+│       └── starss23_validation.md           # STARSS23 validation & upstream anomaly notes
 │
 ├── src/
-│   ├── audio_processing/
-│   │   ├── __init__.py
-│   │   ├── README.md
-│   │   ├── preprocessing_demo.py            # Phase 1 demonstration script
-│   │   ├── loader.py                        # Channels-first audio loading & metadata
-│   │   ├── transforms.py                    # Resampling, mono derivative, STFT, log-Mel
-│   │   ├── segmentation.py                  # Overlapping segmentation & padding
-│   │   ├── pipeline.py                      # Single-file, directory & manifest pipeline
-│   │   └── utils.py
-│   ├── clap/
-│   │   ├── __init__.py
-│   │   ├── README.md
-│   │   └── prompts.py                       # Curated disaster & ambient text descriptions
-│   ├── seld/
-│   │   ├── __init__.py
-│   │   └── README.md
-│   └── integration/
-│       ├── __init__.py
-│       └── README.md
+│   ├── audio_processing/                    # loader, transforms, segmentation, pipeline, foa_features
+│   ├── clap/                                # model, encoder, inference, prompts, utils
+│   ├── seld/                                # dataset_loader & config/seld_baseline_config.yaml
+│   └── integration/                         # starss23_alignment.py (alignment adapter)
 │
-├── scripts/
-│   ├── README.md
-│   ├── fsd50k_label_mapping.json
-│   ├── select_fsd50k_metadata.py
-│   ├── create_pilot_manifest.py
-│   ├── prepare_pilot_extraction.py
-│   └── prepare_clap_dataset.py
-│
-├── tests/
-│   ├── test_audio_processing_pipeline.py
-│   └── test_member_2_phase_2_dataset.py
-│
-├── data/
-│   ├── metadata/fsd50k/                     # FSD50K ground_truth CSVs, clip_info JSONs & docs
-│   ├── raw/fsd50k_pilot/                    # Local 60-clip FSD50K pilot WAVs (gitignored)
-│   ├── interim/.gitkeep
-│   └── processed/.gitkeep
-│
-├── outputs/
-│   └── fsd50k_selection/                    # Candidate manifests, descriptions & attribution
-│
+├── scripts/                                 # FSD50K selection, pilot prep, CLAP CLIs & STARSS23 validators
+├── tests/                                   # Unit & integration tests (67 tests total)
+├── data/                                    # metadata/fsd50k, raw/fsd50k_pilot, raw/starss23
 ├── models/                                  # Local model checkpoints (gitignored)
+├── outputs/
+│   ├── fsd50k_selection/                    # FSD50K manifests, descriptions & attribution
+│   ├── starss23_validation/                 # STARSS23 validation & alignment reports
+│   └── clap_pilot/                          # Local CLAP pilot evaluation outputs (gitignored)
 └── experiments/.gitkeep
 ```
 
 ---
 
-## Setup and Testing (Windows PowerShell)
+## Setup, Execution & Testing (Windows PowerShell)
 
-Tested with **Python 3.10.11**.
+Tested on **Windows 11** with **Python 3.10.11**:
+- **`.venv`**: Core audio processing (`requirements.txt`: `numpy>=1.26.0`, `librosa>=0.10.2`, `soundfile>=0.12.1`, `matplotlib>=3.8.0`).
+- **`.venv-clap`**: Isolated inference & alignment environment (`PyTorch 2.14.1+cu130`, `laion_clap 1.1.7`, `numpy 1.26.4`, `librosa 0.11.0`, `PyYAML`, CUDA on NVIDIA GeForce RTX 3050 Laptop GPU with CPU fallback).
 
-### 1. Create Virtual Environment and Install Core Dependencies
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-```
-
-`requirements.txt` installs `numpy>=1.26.0`, `librosa>=0.10.2`, `soundfile>=0.12.1`, and `matplotlib>=3.8.0`.
-
-### 2. Run Audio Processing Tests (Member 1)
+### Run Complete Test Suite (`.venv-clap`)
 
 ```powershell
-.\.venv\Scripts\python.exe -m unittest tests/test_audio_processing_pipeline.py -v
+.\.venv-clap\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-### 3. Run CLAP Dataset Preparation Validation Tests (Member 2)
+### Run Core Audio Processing & Dataset Tests (`.venv`)
 
 ```powershell
-.\.venv\Scripts\python.exe -m unittest tests/test_member_2_phase_2_dataset.py -v
+.\.venv\Scripts\python.exe -m unittest tests/test_audio_processing_pipeline.py tests/test_foa_features.py tests/test_member_2_phase_2_dataset.py tests/test_starss23_validation.py -v
 ```
 
-### 4. Run SELD Dataset & Configuration Tests
+### Run Single-Clip CLAP Inference (`.venv-clap`)
 
 ```powershell
-python -m unittest tests/test_seld_dataset.py -v
+.\.venv-clap\Scripts\python.exe scripts/run_clap_single_clip.py --clip-id 364481
 ```
 
-### 5. Start the FastAPI Backend & Run API Tests (Member 4)
+### Run STARSS23 Alignment Validation (`.venv-clap`)
 
 ```powershell
-pip install -r backend/requirements.txt
-uvicorn backend.main:app --reload --port 8000
+.\.venv-clap\Scripts\python.exe scripts/validate_starss23_alignment.py
 ```
 
-Run backend automated tests:
+---
 
-```powershell
-python -m unittest backend/tests/test_api.py -v
-```
+## Detailed Documentation
 
-### 6. Start the React Frontend (Member 4)
-
-```powershell
-cd frontend
-npm install
-npm run dev
-```
-
-Open `http://localhost:5173` in your browser while FastAPI is running on `http://localhost:8000`.
+- [Project Overview](docs/project_overview.md) | [System Architecture](docs/system_architecture.md)
+- **Phase 2:** [Audio Processing Pipeline](docs/phase_2/audio_processing_pipeline.md) | [Member 1 Completion](docs/phase_2/member_1_phase_2_completion.md) | [CLAP Dataset Preparation](docs/phase_2/clap_dataset_preparation.md) | [Member 2 Completion](docs/phase_2/member_2_phase_2_completion.md) | [FSD50K Pilot Extraction](docs/phase_2/fsd50k_pilot_extraction.md) | [Pilot Reproducibility Manifest](docs/phase_2/pilot_reproducibility_manifest.md)
+- **Phase 3:** [CLAP Implementation](docs/phase_2/clap_implementation.md) | [CLAP Pilot Baseline Report](docs/phase_2/clap_pilot_evaluation_report.md) | [STARSS23 Validation](docs/phase_3/starss23_validation.md)
 
 ---
 
 ## Team Responsibilities
 
-| Member | Assigned Scope |
+| Member | Scope |
 |---|---|
-| **Member 1** | Audio Processing & System Architecture (`src/audio_processing/`, preprocessing pipeline) |
-| **Member 2** | CLAP & Dataset Preparation (FSD50K selection, category mapping, text descriptions, associations) |
-| **Member 3** | SELD (STARSS23 spatial dataset preparation, sound event detection & DOA localisation) |
-| **Member 4** | Integration & Application Development (CLAP+SELD fusion, backend API, frontend UI) |
+| **Member 1** | Audio Processing, STARSS23 validation, FOA feature extraction, and System Architecture |
+| **Member 2** | CLAP dataset preparation, prompts, LAION-CLAP integration, and pilot evaluation |
+| **Member 3** | SELD dataset config/loader (`src/seld/`) and CRNN SELD model development |
+| **Member 4** | Integration, CLAP–SELD fusion, backend API, and frontend UI (Phase 4) |
 
 ---
 
+## Known Limitations & Future Work
+
+- **CLAP limitations:** Zero-shot cosine similarity scores are **not** calibrated probabilities, `argmax` forces a category even on weak matches, `630k-audioset-best.pt` (`enable_fusion=False`) uses `< 10 s` windows internally, and CLAP provides no event timestamps or spatial DOA.
+- **SELD & Fusion:** Dense Multi-ACCDOA label generation, CRNN SELD training/evaluation, and CLAP–SELD fusion remain to be implemented.
+
 ## License
 
-- **Project Code:** [Apache License 2.0](LICENSE)
-- **FSD50K Dataset:** Dataset compilation licensed under CC BY 4.0; individual clips carry `CC0 1.0`, `CC BY 3.0`, or `CC BY-NC 3.0` as documented in `outputs/fsd50k_selection/ATTRIBUTION.md`.
+- **Code:** [Apache License 2.0](LICENSE) | **FSD50K Data:** CC BY 4.0 compilation (`outputs/fsd50k_selection/ATTRIBUTION.md`).

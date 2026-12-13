@@ -140,3 +140,20 @@ temp/
 
 # ---------- Preserve empty directory placeholders ----------
 !.gitkeep
+
+# ---------- FSD50K Selection & Pilot Artifacts ----------
+outputs/fsd50k_selection/dev_candidates.csv
+outputs/fsd50k_selection/eval_candidates.csv
+outputs/fsd50k_selection/clap_text_descriptions.csv
+outputs/fsd50k_selection/pilot_audio_label_description.csv
+
+# ---------- Local FSD50K Metadata ----------
+data/metadata/fsd50k/FSD50K.ground_truth/
+data/metadata/fsd50k/FSD50K.metadata/
+data/metadata/fsd50k/ground_truth/
+
+# ---------- STARSS23 Raw Dataset ----------
+data/raw/starss23/
+
+# ---------- Local FSD50K Pilot Manifest ----------
+outputs/fsd50k_selection/pilot_manifest.csv
