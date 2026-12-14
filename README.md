@@ -13,7 +13,7 @@ SonicLens is an AI-powered spatial audio intelligence system designed to analyse
 | **Audio Processing** | `src/audio_processing/` | **Implemented (Phase 2 & 3):** Channels-first `(channels, samples)` loading, per-channel resampling, overlapping segmentation, STFT/log-Mel extraction, separate CLAP mono derivatives, and DCASE 2023-compatible STARSS23 FOA feature extraction `(7, 64, T_feat)`. |
 | **CLAP** *(Contrastive Language-Audio Pretraining)* | `src/clap/` | **Implemented (Phase 3 Baseline):** Lazy-loaded LAION-CLAP wrapper (`630k-audioset-best.pt`, `HTSAT-tiny`, `enable_fusion=False`), 48 kHz mono encoding, curated prompts across 6 disaster categories, cosine-similarity ranking, and pilot evaluation. |
 | **SELD** *(Sound Event Localization and Detection)* | `src/seld/` | **Data, Targets & Evaluation Implemented (Phase 3); Training Pending:** STARSS23 CSV parser, baseline YAML config (`seld_baseline_config.yaml`), Multi-ACCDOA target generation (`targets.py`), room-disjoint splits (`splits.py`), feature standardization (`utils.py`), PyTorch `STARSS23ChunkDataset`/`DataLoader` (`dataset.py`), and DCASE SELD metrics (`evaluation.py`). CRNN/Transformer/Conformer training is pending. |
-| **Integration & Application Layer** | `src/integration/` | **Alignment & Chunking Implemented (Phase 3); DataLoaders/Fusion/API/UI Pending:** `starss23_alignment.py` aligns `(T_feat, 7, 64)` FOA features with 100 ms STARSS23 annotations (`5:1` ratio), and `starss23_chunking.py` (`STARSS23Chunk`, `chunk_aligned_sample()`) provides model-agnostic chunking. PyTorch SELD `Dataset`/DataLoaders, Multi-ACCDOA targets, CLAP–SELD fusion, API, and UI are pending. |
+| **Integration & Application Layer** | `src/integration/` | **Alignment, Chunking & SELD DataLoader Pipeline Implemented (Phase 3); Fusion/API/UI Planned (Phase 4):** `starss23_alignment.py` aligns `(T_feat, 7, 64)` FOA features with 100 ms annotations (`5:1` ratio), `starss23_chunking.py` slices 5 s chunks, and `seld_pipeline.py` (`build_seld_dataloaders()`) wires room-disjoint splits, train-only normalization, and `STARSS23ChunkDataset` DataLoaders. CLAP–SELD fusion, backend API, and frontend UI are planned for Phase 4. |
 
 ---
 
@@ -38,9 +38,9 @@ SonicLens is an AI-powered spatial audio intelligence system designed to analyse
 3. **Phase 3: Individual Model Development — In Progress**
    - **Completed (Verified):**
      - **CLAP (Member 2):** Real LAION-CLAP integration (`630k-audioset-best.pt`), deterministic 10 s center cropping (`src/clap/encoder.py`), single-clip & 60-clip deterministic pilot evaluation (`76.67%` Top-1, `96.67%` Top-5, `Recall@1 = 76.67%`, `Recall@3 = 93.33%`, `Recall@5 = 96.67%` on `cuda:0`; historical `rand_trunc` baseline `75.00%` Top-1 preserved in report), and 10× embedding reproducibility verification (`251963.wav`).
-     - **Audio & STARSS23 Prep (Member 1):** STARSS23 dataset validation (`168/168` pairs), FOA `(7, 64, T_feat)` feature extraction, `(T_feat, 7, 64)` feature–annotation alignment (`5:1` ratio), dataset-wide alignment validation across all 168 recordings, and feature visualization notebook (`notebooks/phase_3/foa_feature_visualization.ipynb`).
-     - **SELD Data Interface & Evaluation (`src/seld/`):** Dense Multi-ACCDOA target generation (`(B, T_label, 3, 3, 13)`), room-disjoint train/val/test split policy, `FeatureStandardizer`, PyTorch `STARSS23ChunkDataset` (`(B, 7, 250, 64)`), and DCASE SELD evaluation pipeline (`ER_20`, `F_20`, `LE_CD`, `LR_CD`, `SELD_score`).
-   - **Pending / Not Yet Implemented:** CRNN/Transformer/Conformer SELD model training (`models/`, `losses.py`), CLAP–SELD fusion, and complete Phase 3 sign-off.
+     - **Audio & STARSS23 Prep (Member 1):** STARSS23 dataset validation (`168/168` pairs), FOA `(7, 64, T_feat)` feature extraction, `(T_feat, 7, 64)` feature–annotation alignment (`5:1` ratio), dataset-wide alignment validation across all 168 recordings, model-agnostic chunking (`starss23_chunking.py`), end-to-end SELD DataLoader integration (`seld_pipeline.py` + `scripts/validate_seld_dataloader.py` verified across `168` recordings: `train=73`, `val=17`, `test=78`, `0` room overlap), and feature visualization notebook (`notebooks/phase_3/foa_feature_visualization.ipynb`).
+     - **SELD Data Interface & Evaluation (`src/seld/`):** Dense Multi-ACCDOA target generation (`(B, 50, 3, 3, 13)`), room-disjoint train/val/test split policy, `FeatureStandardizer` (train-only stats with split-provenance fingerprint), PyTorch `STARSS23ChunkDataset` (`(B, 7, 250, 64)`), and DCASE SELD evaluation helpers (`ER_20`, `F_20`, `LE_CD`, `LR_CD`, `SELD_score`).
+   - **Pending / Not Yet Implemented (Phase 3):** CRNN/Transformer/Conformer SELD neural networks, loss function, and training loop (`models/`, `losses.py`), plus Member 4's actual SELD model evaluation runs and experiment benchmarking (which depend on the trained SELD models), and complete Phase 3 sign-off.
 4. **Phase 4: Model Integration and Application Development — Planned**
    - CLAP–SELD fusion, backend API, and user interface.
 5. **Phase 5: Testing, Evaluation and Final Delivery — Planned**
@@ -59,7 +59,7 @@ SonicLens is an AI-powered spatial audio intelligence system designed to analyse
 ### STARSS23 (SELD Spatial Audio)
 - **Dataset (`data/raw/starss23/`):** `168` matched 4-channel First-Order Ambisonics (FOA) WAV + 6-column CSV pairs across `dev-train-sony` (`40`), `dev-train-tau` (`50`), `dev-test-sony` (`30`), and `dev-test-tau` (`48`), all `24,000 Hz`, `PCM_16`.
 - **Temporal Alignment:** FOA features use a `20 ms` hop (`480` samples); STARSS23 annotations use `100 ms` frames (`5:1` ratio).
-- **Dataset-Wide Alignment Validation (`outputs/starss23_validation/`):** All `168/168` pairs aligned with `0` runtime failures; `16` out-of-range annotation records were dropped across `9` recordings (including the known upstream anomaly `dev-test-tau/fold4_room16_mix005` with trailing frames `502–505` past `47.789 s`), while preserving original dataset files.
+- **Dataset-Wide Alignment & DataLoader Validation (`outputs/starss23_validation/`, `scripts/validate_seld_dataloader.py`):** All `168/168` pairs aligned with `0` runtime failures (`16` out-of-range boundary/EOF rows dropped across `9` recordings, including `fold4_room16_mix005` frames `502–505`). End-to-end DataLoader validation passed on all `168` matched recordings (`train=73`, `val=17`, `test=78`, room-disjoint `0` overlap), yielding `(B, 7, 250, 64)` `float32` features (with `0.0` padded tails), `(B, 50, 3, 3, 13)` `float32` targets, and `(B, 50)` `bool` frame masks.
 
 ---
 
@@ -90,10 +90,10 @@ SonicLens/
 │   ├── audio_processing/                    # loader, transforms, segmentation, pipeline, foa_features
 │   ├── clap/                                # model, encoder, inference, prompts, utils
 │   ├── seld/                                # dataset_loader, targets, splits, utils, evaluation, dataset & config
-│   └── integration/                         # starss23_alignment.py & starss23_chunking.py
+│   └── integration/                         # starss23_alignment.py, starss23_chunking.py & seld_pipeline.py
 │
 ├── scripts/                                 # FSD50K selection, pilot prep, CLAP CLIs & STARSS23 validators
-├── tests/                                   # Unit & integration tests (78 tests total)
+├── tests/                                   # Unit & integration tests (91 tests total)
 ├── data/                                    # metadata/fsd50k, raw/fsd50k_pilot, raw/starss23
 ├── models/                                  # Local model checkpoints (gitignored)
 ├── outputs/
@@ -129,10 +129,14 @@ Tested on **Windows 11** with **Python 3.10.11**:
 .\.venv-clap\Scripts\python.exe scripts/run_clap_single_clip.py --clip-id 364481
 ```
 
-### Run STARSS23 Alignment Validation (`.venv-clap`)
+### Run STARSS23 Alignment & SELD DataLoader Validation (`.venv-clap`)
 
 ```powershell
+# Validates 5:1 temporal alignment and boundary filtering across all 168 STARSS23 pairs
 .\.venv-clap\Scripts\python.exe scripts/validate_starss23_alignment.py
+
+# Validates end-to-end discovery, room-disjoint splits, train-only normalization, and DataLoader batch shapes
+.\.venv-clap\Scripts\python.exe .\scripts\validate_seld_dataloader.py
 ```
 
 ---
@@ -149,17 +153,17 @@ Tested on **Windows 11** with **Python 3.10.11**:
 
 | Member | Scope |
 |---|---|
-| **Member 1** | Audio Processing, STARSS23 validation, FOA feature extraction, and System Architecture |
-| **Member 2** | CLAP dataset preparation, prompts, LAION-CLAP integration, and pilot evaluation |
-| **Member 3** | SELD dataset config/loader (`src/seld/`) and CRNN SELD model development |
-| **Member 4** | Integration, CLAP–SELD fusion, backend API, and frontend UI (Phase 4) |
+| **Member 1** | STARSS23 dataset validation, FOA preprocessing, alignment, chunking, SELD DataLoader integration, and feature visualization |
+| **Member 2** | CLAP implementation, prompt taxonomy, and independent baseline evaluation |
+| **Member 3** | SELD data interface (`targets.py`, `splits.py`, `utils.py`, `dataset.py` implemented); CRNN/Transformer/Conformer architectures, loss function, and training loop remain pending |
+| **Member 4** | **Phase 3:** SELD evaluation & experiment management/benchmarking (evaluation helpers implemented; model evaluation runs & benchmarking pending); **Phase 4:** CLAP–SELD fusion, backend API, and frontend UI |
 
 ---
 
 ## Known Limitations & Future Work
 
-- **CLAP limitations:** Zero-shot cosine similarity scores are **not** calibrated probabilities, `argmax` forces a category even on weak matches, `630k-audioset-best.pt` (`enable_fusion=False`) uses `< 10 s` windows internally, and CLAP provides no event timestamps or spatial DOA.
-- **SELD & Fusion:** CRNN/Transformer/Conformer SELD model training and CLAP–SELD fusion remain to be implemented.
+- **CLAP limitations:** Zero-shot cosine similarity scores are **not** calibrated probabilities, `argmax` forces a category even on weak matches, `630k-audioset-best.pt` (`enable_fusion=False`) deterministically center-crops inputs longer than `10 s` to `10 s` in `CLAPEncoder._prepare_audio()`, and CLAP provides no event timestamps or spatial DOA.
+- **SELD & Fusion:** SELD model architectures (`CRNN`, `Transformer`, `Conformer`), masked Multi-ACCDOA/ADPIT loss, training loops, actual SELD model benchmarking (Phase 3), and CLAP–SELD fusion (Phase 4) remain pending.
 
 ## License
 
