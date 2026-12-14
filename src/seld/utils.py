@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from pathlib import Path
 from typing import Iterable
 
@@ -16,10 +17,12 @@ class FeatureStandardizer:
         mean: np.ndarray | None = None,
         std: np.ndarray | None = None,
         eps: float = 1e-8,
+        split_fingerprint: str | None = None,
     ) -> None:
         self.mean = mean.astype(np.float32) if mean is not None else None
         self.std = std.astype(np.float32) if std is not None else None
         self.eps = float(eps)
+        self.split_fingerprint = split_fingerprint
 
     def fit(self, feature_tensors: Iterable[np.ndarray], time_major: bool = False) -> "FeatureStandardizer":
         """Compute per-channel, per-mel-bin mean and std from training feature arrays.
@@ -71,21 +74,74 @@ class FeatureStandardizer:
             std = self.std
         return ((x - mean) / (std + self.eps)).astype(np.float32)
 
-    def save(self, path: str | Path) -> Path:
-        """Save fitted statistics to a ``.npz`` file."""
+    def save(
+        self,
+        path: str | Path,
+        split_fingerprint: str | None = None,
+    ) -> Path:
+        """Save fitted statistics (and optional split provenance) to a ``.npz`` file."""
         if self.mean is None or self.std is None:
             raise RuntimeError("Cannot save unfitted FeatureStandardizer.")
         out = Path(path)
         out.parent.mkdir(parents=True, exist_ok=True)
-        np.savez(out, mean=self.mean, std=self.std, eps=np.array([self.eps], dtype=np.float32))
+        fp = split_fingerprint if split_fingerprint is not None else self.split_fingerprint
+        payload: dict[str, np.ndarray] = {
+            "mean": self.mean,
+            "std": self.std,
+            "eps": np.array([self.eps], dtype=np.float32),
+        }
+        if fp is not None:
+            payload["split_fingerprint"] = np.array([str(fp)], dtype=np.str_)
+            self.split_fingerprint = str(fp)
+        np.savez(out, **payload)
         return out
 
     @classmethod
     def load(cls, path: str | Path) -> "FeatureStandardizer":
-        """Load statistics from a ``.npz`` file."""
+        """Load and validate statistics from a ``.npz`` file."""
         p = Path(path)
         if not p.exists():
             raise FileNotFoundError(f"Feature stats file not found: {p}")
-        data = np.load(p)
-        eps = float(data["eps"][0]) if "eps" in data else 1e-8
-        return cls(mean=data["mean"], std=data["std"], eps=eps)
+
+        with np.load(p, allow_pickle=False) as data:
+            if "mean" not in data.files or "std" not in data.files:
+                raise ValueError(
+                    f"Invalid feature stats file '{p}': missing required 'mean' or 'std' array."
+                )
+
+            mean = np.asarray(data["mean"], dtype=np.float32)
+            std = np.asarray(data["std"], dtype=np.float32)
+
+            if mean.ndim != 3 or mean.shape[1] != 1 or mean.shape[0] <= 0 or mean.shape[2] <= 0:
+                raise ValueError(
+                    f"Invalid 'mean' shape in '{p}': expected (C, 1, F), got {mean.shape}."
+                )
+            if std.ndim != 3 or std.shape[1] != 1 or std.shape != mean.shape:
+                raise ValueError(
+                    f"Invalid or mismatched 'std' shape in '{p}': mean={mean.shape}, std={std.shape}."
+                )
+            if not np.all(np.isfinite(mean)):
+                raise ValueError(f"Non-finite values in 'mean' loaded from '{p}'.")
+            if not np.all(np.isfinite(std)):
+                raise ValueError(f"Non-finite values in 'std' loaded from '{p}'.")
+            if np.any(std < 0.0):
+                raise ValueError(f"Negative standard deviation values in 'std' loaded from '{p}'.")
+
+            if "eps" in data.files:
+                eps_arr = np.asarray(data["eps"]).reshape(-1)
+                if eps_arr.size == 0:
+                    raise ValueError(f"Empty 'eps' array in '{p}'.")
+                eps = float(eps_arr[0])
+            else:
+                eps = 1e-8
+
+            if not math.isfinite(eps) or eps < 0.0:
+                raise ValueError(f"Invalid 'eps' value ({eps!r}) loaded from '{p}'.")
+
+            split_fp: str | None = None
+            if "split_fingerprint" in data.files:
+                fp_arr = np.asarray(data["split_fingerprint"]).reshape(-1)
+                if fp_arr.size > 0 and str(fp_arr[0]).strip():
+                    split_fp = str(fp_arr[0]).strip()
+
+        return cls(mean=mean, std=std, eps=eps, split_fingerprint=split_fp)
