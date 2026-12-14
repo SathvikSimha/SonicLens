@@ -18,14 +18,21 @@ src/seld/
 ├── __init__.py
 ├── README.md
 ├── dataset_loader.py              # STARSS23 CSV parser, DOA converter & file matcher
+├── targets.py                     # Dense Multi-ACCDOA target generation & decoding
+├── splits.py                      # Deterministic room-disjoint train/val/test split policy
+├── utils.py                       # Per-channel/bin FeatureStandardizer
+├── evaluation.py                  # Chunk stitching, DCASE CSV export & SELD metrics
+├── dataset.py                     # PyTorch STARSS23ChunkDataset & DataLoader schema
 └── config/
     ├── README.md                  # Mapping to DCASE parameter.py
     └── seld_baseline_config.yaml  # DCASE 2023 Task 3 / STARSS23 parameters
 ```
 
-## Planned Phase 3 Additions
+## DataLoader Sample Schema & Evaluation Phase
 
-- `model.py` — SELDnet / Multi-ACCDOA model loading and inference
-- `detection.py` — Frame-wise event thresholding and onset/offset extraction
-- `localisation.py` — 3D Cartesian DOA to azimuth/elevation conversion
-- `utils.py` — Feature normalization and DCASE metric wrappers
+See [docs/phase_3/seld_interface_and_evaluation_plan.md](../../docs/phase_3/seld_interface_and_evaluation_plan.md) for the finalized `(B, 7, T_feat, 64)` input layout, `(B, T_label, 3, 3, 13)` Multi-ACCDOA target layout, `STARSS23ChunkDataset` sample schema, room-disjoint split policy, and DCASE 2023 SELD evaluation pipeline.
+
+## Planned Phase 3 Model Additions
+
+- `models/` — CRNN (baseline), Transformer, and Conformer SELD architectures
+- `losses.py` — ADPIT Multi-ACCDOA loss
