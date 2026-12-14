@@ -121,15 +121,15 @@ Detailed analysis is documented in [clap_pilot_evaluation_report.md](clap_pilot_
 ---
 
 - **Limitations & Long-Audio Handling (`enable_fusion=False`):**
-  - Inspecting `laion_clap.CLAP_Module.get_audio_embedding_from_data` (`laion_clap 1.1.7`) confirms that `enable_fusion=False` uses `max_len=480000` (10.0 s at 48 kHz) with `data_filling="repeatpad"` for shorter clips and `data_truncating="rand_trunc"` for clips longer than 10 seconds.
-  - Because `rand_trunc` selects a single 10-second crop rather than splitting or aggregating multiple windows, recordings longer than 10 seconds (up to ~28.19 s in the FSD50K pilot) are **not** processed in full. A separate multi-window segmentation or `enable_fusion=True` comparison is recommended as future work.
+  - `laion_clap.CLAP_Module.get_audio_embedding_from_data` (`laion_clap 1.1.7`) uses `max_len=480000` (10.0 s at 48 kHz) with `data_filling="repeatpad"` for shorter clips and `data_truncating="rand_trunc"` for clips longer than 10 seconds.
+  - To eliminate `rand_trunc` non-determinism, `CLAPEncoder._prepare_audio()` in `src/clap/encoder.py` now applies a deterministic 10-second center crop when `enable_fusion=False` and `samples > 480,000` (bypassed when `enable_fusion=True`). Using this deterministic crop, the 60-clip pilot achieved `76.67%` Top-1, `96.67%` Top-5, and `R@1/R@3/R@5 = 76.67% / 93.33% / 96.67%` (documented in [clap_pilot_evaluation_report.md](clap_pilot_evaluation_report.md) alongside the historical `75.00%` baseline).
   - `CLAPPredictor.predict_from_file()` timing measures `encode_audio_file()` (audio loading, resampling to 48 kHz mono, and audio embedding generation); text embeddings are prepared before the timer starts, and cosine similarity plus category ranking occur after the timer stops.
 
 ## 7. Known Limitations
 
 1. **Cosine similarity ≠ calibrated probability:** Scores in `[-1, 1]` measure relative embedding alignment against the supplied prompts, not calibrated posterior probabilities.
 2. **Not a trained 6-class classifier:** Zero-shot matching compares against curated text descriptions; `argmax` forces a category even when all similarities are weak.
-3. **Non-fusion 10 s window (`rand_trunc` / `repeatpad`):** `630k-audioset-best.pt` (`enable_fusion=False`) crops clips `> 10 s` to a single 10 s window (`rand_trunc`) and repeat-pads clips `< 10 s`, rather than performing multi-window aggregation.
+3. **Non-fusion 10 s center crop (`_prepare_audio`):** `630k-audioset-best.pt` (`enable_fusion=False`) deterministically center-crops clips `> 10 s` to a single 10 s window in `CLAPEncoder._prepare_audio()` and repeat-pads clips `< 10 s` inside `laion_clap`, rather than performing multi-window aggregation.
 4. **No timestamps or spatial localisation:** CLAP does not output event onset/offset times or direction of arrival (DOA); SELD remains a separate component.
 5. **FSD50K dataset limitations:** FSD50K contains general-purpose weak clip-level labels (not verified disaster-event ground truth), *Water-related Events* and *Rescue and Machinery* rely on approximate proxy labels, and several pilot clips are domestic/Foley sounds.
 6. **4 GB VRAM constraint:** Load only one `CLAPModelWrapper` instance per process, reuse cached text embeddings (`prepare_text_embeddings()`), and avoid concurrent real CLAP processes.

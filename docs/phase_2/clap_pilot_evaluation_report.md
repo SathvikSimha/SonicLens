@@ -173,3 +173,70 @@ Computed directly from the `matched_description` and `top_1_match` columns in `o
 3. **Refine `fsd50k_label_mapping.json` for pilot/eval:** Consider excluding noisy Foley/domestic FSD50K labels (`Slam`, `Crack`, `Crushing`, `Thump_and_thud`, `Gurgling`) or sub-filtering out `Domestic_sounds_and_home_sounds` / `Telephone` co-labels.
 4. **Compare against `630k-audioset-fusion-best.pt` or multi-window segmentation:** Test whether feature fusion or multi-window aggregation improves accuracy on pilot clips longer than 10 seconds (up to 28.19 s), since `enable_fusion=False` currently uses `rand_trunc` (a single 10 s crop).
 5. **Proceed to `eval` or disaster-specific validation only after prompt/threshold tuning** (never tuning on `eval`).
+
+---
+
+## 12. Deterministic Phase 3 Evaluation (Center-Cropped Audio & Recall@K)
+
+> **Evaluation Run:** Real LAION-CLAP (`models/clap/630k-audioset-best.pt`, `HTSAT-tiny`, `enable_fusion=False`) with deterministic 10 s center cropping (`src/clap/encoder.py`)
+>
+> **Dataset:** `outputs/fsd50k_selection/pilot_manifest.csv` (`60` clips, `6` balanced categories × `10` clips, `0` missing)
+>
+> **Sources Analysed:** `outputs/clap_pilot/deterministic_pilot_summary.json` and `outputs/clap_pilot/deterministic_pilot_predictions.csv`
+>
+> **Execution Device:** `cuda:0` | **Peak GPU Memory:** `683.21 MB`
+
+### Why Deterministic Center Cropping Was Introduced
+
+In `laion_clap` (`enable_fusion=False`), audio waveforms longer than 10 seconds (`480,000` samples at `48 kHz`) are truncated via `rand_trunc`, which samples a random 10-second window on each call and causes non-deterministic predictions across runs on long FSD50K pilot clips (up to `28.19 s`). To make non-fusion evaluation reproducible, `CLAPEncoder._prepare_audio()` in `src/clap/encoder.py` now applies a deterministic 10-second center crop (`start = (N - 480000) // 2`) whenever `enable_fusion=False` and `N > 480,000` (leaving shorter audio unchanged and bypassing the crop when `enable_fusion=True`).
+
+### Deterministic Metrics Summary
+
+| Metric | Observed Value |
+|---|---|
+| Evaluated / Labelled clips | **60 / 60** (`0` missing) |
+| Top-1 accuracy | **76.67%** (`46 / 60`) |
+| Top-5 accuracy | **96.67%** (`58 / 60`) |
+| Recall@1 (`R@1`) | **76.67%** |
+| Recall@3 (`R@3`) | **93.33%** |
+| Recall@5 (`R@5`) | **96.67%** |
+| Average audio processing & encoding time (all 60 clips) | **0.0584 s / clip** (`0.05839 s`) |
+| First-clip time (`clip_id=364481`, incl. warm-up) | **1.375924 s** |
+| Warm-run average (clips 2–60, 59 clips) | **0.036059 s / clip** |
+| Total evaluation time | **20.9708 s** (`20.970779 s`) |
+| Execution device | `cuda:0` |
+| Peak GPU memory (reported at CLI runtime) | `683.21 MB` |
+
+### Per-Category Top-1 Accuracy & Prediction Distribution
+
+| SonicLens Category | Clips | Top-1 Correct | Top-1 Accuracy | Predicted Count |
+|---|---:|---:|---:|---:|
+| **Human Distress** | 10 | 10 | **100.0%** | 10 |
+| **Emergency Signals** | 10 | 8 | **80.0%** | 11 |
+| **Rescue and Machinery** | 10 | 8 | **80.0%** | 11 |
+| **Water-related Events** | 10 | 7 | **70.0%** | 10 |
+| **Weather Events** | 10 | 7 | **70.0%** | 11 |
+| **Explosions and Impacts** | 10 | 6 | **60.0%** | 7 |
+| **Overall** | **60** | **46** | **76.67%** | **60** |
+
+The `14` misclassified `clip_id`s in `deterministic_pilot_summary.json` are `220303`, `82270`, `106098` (`Water-related Events`), `172605`, `273999`, `339900` (`Weather Events`), `254186`, `352230` (`Emergency Signals`), `209434`, `238712` (`Rescue and Machinery`), and `114237`, `336623`, `349269`, `151121` (`Explosions and Impacts`). All cosine similarity limitations and FSD50K proxy-label caveats from Sections 1 and 9 still apply.
+
+### Comparison: Historical Random-Crop Baseline vs. Deterministic Center-Crop Run
+
+| Aspect | Historical Baseline (`phase3_baseline_*`) | Deterministic Run (`deterministic_pilot_*`) |
+|---|---|---|
+| Audio truncation (`> 10 s`, non-fusion) | `laion_clap` `rand_trunc` (random crop) | `CLAPEncoder._prepare_audio()` center crop |
+| Top-1 accuracy | `75.00%` (`45 / 60`) | `76.67%` (`46 / 60`) |
+| Top-5 accuracy | `96.67%` (`58 / 60`) | `96.67%` (`58 / 60`) |
+| Recall@K (`R@1 / R@3 / R@5`) | Not recorded in JSON | `76.67% / 93.33% / 96.67%` |
+| Misclassified clips | `15` | `14` (`Rescue and Machinery` `7/10` → `8/10`) |
+| Avg per-file / Total eval time | `0.171981 s` / `45.106289 s` | `0.05839 s` / `20.970779 s` |
+
+> **Comparison Note:** These two runs are **not** directly controlled A/B experiments: they were executed at different times with updated evaluation code (`src/clap/encoder.py` deterministic center cropping and `src/clap/inference.py` `labeled_count` + `recall_at_k` reporting) and different warm-up/system conditions.
+
+### Implementation & Output References
+
+- **Output files (preserved separately from `phase3_baseline_*`):**
+  - `outputs/clap_pilot/deterministic_pilot_summary.json`
+  - `outputs/clap_pilot/deterministic_pilot_predictions.csv`
+- **Code & CLI:** `scripts/run_clap_pilot_eval.py`, `src/clap/inference.py`, `src/clap/encoder.py`

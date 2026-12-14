@@ -13,7 +13,7 @@ SonicLens is an AI-powered spatial audio intelligence system designed to analyse
 | **Audio Processing** | `src/audio_processing/` | **Implemented (Phase 2 & 3):** Channels-first `(channels, samples)` loading, per-channel resampling, overlapping segmentation, STFT/log-Mel extraction, separate CLAP mono derivatives, and DCASE 2023-compatible STARSS23 FOA feature extraction `(7, 64, T_feat)`. |
 | **CLAP** *(Contrastive Language-Audio Pretraining)* | `src/clap/` | **Implemented (Phase 3 Baseline):** Lazy-loaded LAION-CLAP wrapper (`630k-audioset-best.pt`, `HTSAT-tiny`, `enable_fusion=False`), 48 kHz mono encoding, curated prompts across 6 disaster categories, cosine-similarity ranking, and pilot evaluation. |
 | **SELD** *(Sound Event Localization and Detection)* | `src/seld/` | **Dataset & Config Ready (Phase 2); Model Pending (Phase 3):** STARSS23 CSV parser, DOA Cartesian conversion, and baseline YAML config (`seld_baseline_config.yaml`). CRNN SELD model training/evaluation is still planned. |
-| **Integration & Application Layer** | `src/integration/` | **Alignment Adapter Implemented (Phase 3); Fusion/API/UI Planned (Phase 4):** `starss23_alignment.py` aligns `(T_feat, 7, 64)` FOA features with 100 ms STARSS23 annotations (`5:1` ratio). CLAP–SELD fusion, API, and UI belong to Phase 4. |
+| **Integration & Application Layer** | `src/integration/` | **Alignment & Chunking Implemented (Phase 3); DataLoaders/Fusion/API/UI Pending:** `starss23_alignment.py` aligns `(T_feat, 7, 64)` FOA features with 100 ms STARSS23 annotations (`5:1` ratio), and `starss23_chunking.py` (`STARSS23Chunk`, `chunk_aligned_sample()`) provides model-agnostic chunking. PyTorch SELD `Dataset`/DataLoaders, Multi-ACCDOA targets, CLAP–SELD fusion, API, and UI are pending. |
 
 ---
 
@@ -36,8 +36,10 @@ SonicLens is an AI-powered spatial audio intelligence system designed to analyse
    - Audio preprocessing pipeline (`src/audio_processing/`), FSD50K metadata selection, 60-clip pilot manifest & extraction helper, 30 structured text descriptions, and audio-label-description associations (`docs/phase_2/`).
    - STARSS23 baseline configuration and annotation parser (`src/seld/dataset_loader.py`).
 3. **Phase 3: Individual Model Development — In Progress**
-   - **Completed:** Real LAION-CLAP integration (`630k-audioset-best.pt`), single-clip & 60-clip pilot baseline evaluation (`75.00%` Top-1, `96.67%` Top-5 on `cuda:0`), STARSS23 dataset validation (`168/168` pairs), FOA `(7, 64, T_feat)` feature extraction, STARSS23 feature–annotation alignment `(T_feat, 7, 64)`, and dataset-wide alignment validation across all 168 recordings.
-   - **Remaining / Planned:** CRNN SELD baseline implementation and evaluation, further CLAP prompt/threshold/checkpoint experiments, and Transformer/Conformer comparisons.
+   - **Completed (Verified):**
+     - **CLAP (Member 2):** Real LAION-CLAP integration (`630k-audioset-best.pt`), deterministic 10 s center cropping (`src/clap/encoder.py`), single-clip & 60-clip deterministic pilot evaluation (`76.67%` Top-1, `96.67%` Top-5, `Recall@1 = 76.67%`, `Recall@3 = 93.33%`, `Recall@5 = 96.67%` on `cuda:0`; historical `rand_trunc` baseline `75.00%` Top-1 preserved in report), and 10× embedding reproducibility verification (`251963.wav`).
+     - **Audio & STARSS23 Prep (Member 1):** STARSS23 dataset validation (`168/168` pairs), FOA `(7, 64, T_feat)` feature extraction, `(T_feat, 7, 64)` feature–annotation alignment (`5:1` ratio), dataset-wide alignment validation across all 168 recordings, model-agnostic chunking (`src/integration/starss23_chunking.py`), and feature visualization notebook (`notebooks/phase_3/foa_feature_visualization.ipynb`).
+   - **Pending / Not Yet Implemented:** PyTorch SELD `Dataset` and train/validation `DataLoader`s, Multi-ACCDOA target generation, final SELD model input tensor layout, CRNN/Transformer/Conformer SELD training & evaluation, and complete Phase 3 sign-off.
 4. **Phase 4: Model Integration and Application Development — Planned**
    - CLAP–SELD fusion, backend API, and user interface.
 5. **Phase 5: Testing, Evaluation and Final Delivery — Planned**
@@ -75,16 +77,21 @@ SonicLens/
 │   ├── phase_1/                             # Phase 1 research & specifications
 │   ├── phase_2/                             # Pipeline, dataset, CLAP docs & pilot report
 │   └── phase_3/
+│       ├── foa_features_and_chunking.md     # Phase 3 FOA extraction, chunking & visualization
 │       └── starss23_validation.md           # STARSS23 validation & upstream anomaly notes
+│
+├── notebooks/
+│   └── phase_3/
+│       └── foa_feature_visualization.ipynb  # FOA, IV, (T_feat, 7, 64) & CLAP mono plots
 │
 ├── src/
 │   ├── audio_processing/                    # loader, transforms, segmentation, pipeline, foa_features
 │   ├── clap/                                # model, encoder, inference, prompts, utils
 │   ├── seld/                                # dataset_loader & config/seld_baseline_config.yaml
-│   └── integration/                         # starss23_alignment.py (alignment adapter)
+│   └── integration/                         # starss23_alignment.py & starss23_chunking.py
 │
 ├── scripts/                                 # FSD50K selection, pilot prep, CLAP CLIs & STARSS23 validators
-├── tests/                                   # Unit & integration tests (67 tests total)
+├── tests/                                   # Unit & integration tests (78 tests total)
 ├── data/                                    # metadata/fsd50k, raw/fsd50k_pilot, raw/starss23
 ├── models/                                  # Local model checkpoints (gitignored)
 ├── outputs/
@@ -132,7 +139,7 @@ Tested on **Windows 11** with **Python 3.10.11**:
 
 - [Project Overview](docs/project_overview.md) | [System Architecture](docs/system_architecture.md)
 - **Phase 2:** [Audio Processing Pipeline](docs/phase_2/audio_processing_pipeline.md) | [Member 1 Completion](docs/phase_2/member_1_phase_2_completion.md) | [CLAP Dataset Preparation](docs/phase_2/clap_dataset_preparation.md) | [Member 2 Completion](docs/phase_2/member_2_phase_2_completion.md) | [FSD50K Pilot Extraction](docs/phase_2/fsd50k_pilot_extraction.md) | [Pilot Reproducibility Manifest](docs/phase_2/pilot_reproducibility_manifest.md)
-- **Phase 3:** [CLAP Implementation](docs/phase_2/clap_implementation.md) | [CLAP Pilot Baseline Report](docs/phase_2/clap_pilot_evaluation_report.md) | [STARSS23 Validation](docs/phase_3/starss23_validation.md)
+- **Phase 3:** [CLAP Implementation](docs/phase_2/clap_implementation.md) | [CLAP Pilot Evaluation Report](docs/phase_2/clap_pilot_evaluation_report.md) | [FOA Features & Chunking](docs/phase_3/foa_features_and_chunking.md) | [STARSS23 Validation](docs/phase_3/starss23_validation.md)
 
 ---
 

@@ -14,11 +14,12 @@ This module provides reusable audio loading, metadata inspection, non-destructiv
 
 ```
 src/audio_processing/
-├── __init__.py             ← Public Phase 2 API exports
+├── __init__.py             ← Public Phase 2 & Phase 3 FOA API exports
 ├── loader.py               ← Channels-first audio I/O & metadata inspection
 ├── transforms.py           ← Per-channel resampling, mono derivative, STFT & log-Mel
 ├── segmentation.py         ← Configurable fixed-window segmentation & overlap/padding
 ├── pipeline.py             ← PipelineConfig & AudioProcessingPipeline (single & batch)
+├── foa_features.py         ← Phase 3 STARSS23 FOA log-Mel + Intensity Vector extraction
 ├── utils.py                ← Shared array/parameter validation & audio extensions
 ├── preprocessing_demo.py   ← Phase 1 demonstration script (preserved untouched)
 └── README.md               ← Module documentation
@@ -34,6 +35,7 @@ src/audio_processing/
 | `transforms.py` | `resample_audio`, `create_mono_derivative`, `extract_stft`, `extract_multichannel_stft`, `extract_log_mel_spectrogram`, `extract_multichannel_log_mel` | Non-destructive per-channel resampling, separate `(1, samples)` CLAP mono derivative generation, STFT magnitude extraction, and dB-scaled log-Mel spectrograms. |
 | `segmentation.py` | `segment_audio`, `AudioSegment` | Configurable `segment_duration`, `overlap`, timestamps (`start_time`, `end_time`), and `pad_last` handling for incomplete final segments. |
 | `pipeline.py` | `PipelineConfig`, `AudioProcessingPipeline`, `ProcessedAudioResult`, `BatchProcessResult` | End-to-end configurable pipeline supporting single-file, directory, and CSV/JSON/TXT manifest batch processing with structured error collection and logging. |
+| `foa_features.py` | `FOAConfig`, `validate_foa_audio`, `extract_foa_features` | Phase 3 DCASE 2023-compatible 4-channel FOA (`24 kHz`, `W, Y, Z, X`) log-Mel + Intensity Vector extraction returning `(7, 64, T_feat)` `float32`. |
 
 ---
 
