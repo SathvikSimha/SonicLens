@@ -53,6 +53,71 @@ class TestSeldSplitsAndUtils(unittest.TestCase):
             loaded = FeatureStandardizer.load(p)
             np.testing.assert_allclose(loaded.transform(x1), scaler.transform(x1), atol=1e-6)
 
+    def test_constant_features_zero_std_is_finite(self) -> None:
+        const_feat = np.full((7, 40, 64), 3.5, dtype=np.float32)
+        scaler = FeatureStandardizer().fit([const_feat])
+        np.testing.assert_array_equal(scaler.std, np.zeros((7, 1, 64), dtype=np.float32))
+        out = scaler.transform(const_feat)
+        self.assertEqual(out.shape, const_feat.shape)
+        self.assertEqual(out.dtype, np.float32)
+        self.assertTrue(np.all(np.isfinite(out)))
+        np.testing.assert_array_equal(out, np.zeros_like(const_feat))
+
+    def test_load_rejects_invalid_stats_files(self) -> None:
+        valid_mean = np.zeros((7, 1, 64), dtype=np.float32)
+        valid_std = np.ones((7, 1, 64), dtype=np.float32)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+
+            # Missing mean/std keys
+            p = root / "missing_keys.npz"
+            np.savez(p, mean=valid_mean)
+            with self.assertRaises(ValueError):
+                FeatureStandardizer.load(p)
+
+            # Invalid dimensions (2D instead of 3D (C, 1, F))
+            p = root / "bad_dims.npz"
+            np.savez(p, mean=np.zeros((7, 64), dtype=np.float32), std=np.ones((7, 64), dtype=np.float32))
+            with self.assertRaises(ValueError):
+                FeatureStandardizer.load(p)
+
+            # Mismatched shapes
+            p = root / "mismatched.npz"
+            np.savez(p, mean=valid_mean, std=np.ones((7, 1, 32), dtype=np.float32))
+            with self.assertRaises(ValueError):
+                FeatureStandardizer.load(p)
+
+            # Non-finite mean/std
+            bad_mean = valid_mean.copy()
+            bad_mean[0, 0, 0] = np.nan
+            p = root / "nan_mean.npz"
+            np.savez(p, mean=bad_mean, std=valid_std)
+            with self.assertRaises(ValueError):
+                FeatureStandardizer.load(p)
+
+            bad_std_inf = valid_std.copy()
+            bad_std_inf[0, 0, 0] = np.inf
+            p = root / "inf_std.npz"
+            np.savez(p, mean=valid_mean, std=bad_std_inf)
+            with self.assertRaises(ValueError):
+                FeatureStandardizer.load(p)
+
+            # Negative std
+            neg_std = valid_std.copy()
+            neg_std[1, 0, 2] = -0.1
+            p = root / "neg_std.npz"
+            np.savez(p, mean=valid_mean, std=neg_std)
+            with self.assertRaises(ValueError):
+                FeatureStandardizer.load(p)
+
+            # Invalid eps (negative / NaN)
+            for bad_eps in (-1e-5, np.nan):
+                p = root / f"bad_eps_{bad_eps}.npz"
+                np.savez(p, mean=valid_mean, std=valid_std, eps=np.array([bad_eps], dtype=np.float32))
+                with self.assertRaises(ValueError):
+                    FeatureStandardizer.load(p)
+
 
 if __name__ == "__main__":
     unittest.main()
