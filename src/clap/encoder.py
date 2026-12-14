@@ -28,6 +28,18 @@ class CLAPEncoder:
             return l2_normalize(arr, axis=-1)
         return arr
 
+    def _prepare_audio(self, waveform: np.ndarray) -> np.ndarray:
+        """Apply deterministic duration handling for non-fusion CLAP models."""
+        if self.model.config.enable_fusion:
+            return waveform
+
+        max_samples = 10 * self.sample_rate
+        if waveform.shape[0] <= max_samples:
+            return waveform
+
+        start = (waveform.shape[0] - max_samples) // 2
+        return waveform[start : start + max_samples]
+
     def encode_audio(
         self,
         waveform: np.ndarray,
@@ -39,7 +51,8 @@ class CLAPEncoder:
             sample_rate=sample_rate,
             expected_sr=self.sample_rate,
         )
-        embeddings = self.model.encode_audio_array(validated)
+        prepared = self._prepare_audio(validated)
+        embeddings = self.model.encode_audio_array(prepared)
         embeddings = self._maybe_normalize(embeddings)
         if embeddings.ndim == 2 and embeddings.shape[0] == 1:
             return embeddings[0]
@@ -54,10 +67,12 @@ class CLAPEncoder:
         if not waveforms:
             raise ValueError("waveforms cannot be empty.")
         validated_list = [
-            validate_mono_audio(
-                waveform=w,
-                sample_rate=sample_rate,
-                expected_sr=self.sample_rate,
+            self._prepare_audio(
+                validate_mono_audio(
+                    waveform=w,
+                    sample_rate=sample_rate,
+                    expected_sr=self.sample_rate,
+                )
             )
             for w in waveforms
         ]

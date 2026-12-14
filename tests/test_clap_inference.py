@@ -212,6 +212,91 @@ class TestCLAPEncoder(unittest.TestCase):
         self.assertEqual(emb.shape, (8,))
         self.assertAlmostEqual(float(np.linalg.norm(emb)), 1.0, places=5)
 
+    def test_long_audio_uses_deterministic_center_crop(self) -> None:
+        class CapturingBackend(MockCLAPBackend):
+            def get_audio_embedding_from_data(self, x, use_tensor=False):
+                self.last_audio = np.asarray(x).copy()
+                return super().get_audio_embedding_from_data(x, use_tensor)
+
+        backend = CapturingBackend()
+        encoder = CLAPEncoder(model=CLAPModelWrapper(backend=backend))
+
+        waveform = np.arange(12 * 48000, dtype=np.float32)
+        encoder.encode_audio(waveform, sample_rate=48000)
+
+        expected = waveform[48000:528000]
+        self.assertEqual(backend.last_audio.shape, (1, 480000))
+        np.testing.assert_array_equal(backend.last_audio[0], expected)
+
+    def test_encode_audio_batch_long_waveforms_use_deterministic_center_crop(
+        self,
+    ) -> None:
+        class BatchCapturingBackend(MockCLAPBackend):
+            def __init__(self) -> None:
+                super().__init__()
+                self.captured_batches: list[np.ndarray] = []
+
+            def get_audio_embedding_from_data(self, x, use_tensor=False):
+                self.captured_batches.append(np.asarray(x).copy())
+                return super().get_audio_embedding_from_data(x, use_tensor)
+
+        backend = BatchCapturingBackend()
+        encoder = CLAPEncoder(model=CLAPModelWrapper(backend=backend))
+
+        w_12s = np.arange(12 * 48000, dtype=np.float32)
+        w_15s = np.arange(15 * 48000, dtype=np.float32) + 1000.0
+        batch_emb = encoder.encode_audio_batch([w_12s, w_15s], sample_rate=48000)
+
+        self.assertEqual(batch_emb.shape, (2, 8))
+        self.assertEqual(len(backend.captured_batches), 1)
+        captured = backend.captured_batches[0]
+        self.assertEqual(captured.shape, (2, 480000))
+        np.testing.assert_array_equal(captured[0], w_12s[48000:528000])
+        np.testing.assert_array_equal(captured[1], w_15s[120000:600000])
+
+    def test_fusion_enabled_bypasses_ten_second_crop(self) -> None:
+        class CapturingBackend(MockCLAPBackend):
+            def get_audio_embedding_from_data(self, x, use_tensor=False):
+                self.last_audio = np.asarray(x).copy()
+                return super().get_audio_embedding_from_data(x, use_tensor)
+
+        backend = CapturingBackend()
+        fusion_cfg = CLAPConfig.from_checkpoint_preset(
+            "630k-audioset-fusion-best.pt", checkpoint_path="dummy_fusion.pt"
+        )
+        encoder = CLAPEncoder(
+            model=CLAPModelWrapper(config=fusion_cfg, backend=backend)
+        )
+
+        waveform = np.arange(12 * 48000, dtype=np.float32)
+        encoder.encode_audio(waveform, sample_rate=48000)
+
+        self.assertEqual(backend.last_audio.shape, (1, 12 * 48000))
+        np.testing.assert_array_equal(backend.last_audio[0], waveform)
+
+    def test_short_and_exact_ten_second_audio_unchanged(self) -> None:
+        class CapturingBackend(MockCLAPBackend):
+            def __init__(self) -> None:
+                super().__init__()
+                self.captured: list[np.ndarray] = []
+
+            def get_audio_embedding_from_data(self, x, use_tensor=False):
+                self.captured.append(np.asarray(x).copy())
+                return super().get_audio_embedding_from_data(x, use_tensor)
+
+        backend = CapturingBackend()
+        encoder = CLAPEncoder(model=CLAPModelWrapper(backend=backend))
+
+        short_wave = np.arange(2 * 48000, dtype=np.float32)
+        exact_10s_wave = np.arange(10 * 48000, dtype=np.float32)
+        encoder.encode_audio(short_wave, sample_rate=48000)
+        encoder.encode_audio(exact_10s_wave, sample_rate=48000)
+
+        self.assertEqual(backend.captured[0].shape, (1, 2 * 48000))
+        np.testing.assert_array_equal(backend.captured[0][0], short_wave)
+        self.assertEqual(backend.captured[1].shape, (1, 10 * 48000))
+        np.testing.assert_array_equal(backend.captured[1][0], exact_10s_wave)
+
     def test_rejects_wrong_sample_rate(self) -> None:
         waveform = np.zeros(16000, dtype=np.float32)
         with self.assertRaises(ValueError):
