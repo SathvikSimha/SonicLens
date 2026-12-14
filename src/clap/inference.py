@@ -309,6 +309,19 @@ def export_predictions_csv(
     return out
 
 
+def _validate_recall_ks(recall_ks: Sequence[int]) -> list[int]:
+    """Validate and sort positive integer K values for Recall@K evaluation."""
+    if not recall_ks:
+        raise ValueError("recall_ks must contain at least one positive integer.")
+    validated: list[int] = []
+    for k in recall_ks:
+        if isinstance(k, bool) or not isinstance(k, int) or k < 1:
+            raise ValueError(f"Each K in recall_ks must be a positive integer (got {k!r}).")
+        if k not in validated:
+            validated.append(k)
+    return sorted(validated)
+
+
 def evaluate_pilot_manifest(
     manifest_path: str | Path,
     audio_dir: str | Path,
@@ -317,13 +330,14 @@ def evaluate_pilot_manifest(
     limit: int | None = None,
     output_csv: str | Path | None = None,
     output_summary_json: str | Path | None = None,
+    recall_ks: Sequence[int] = (1, 3, 5),
 ) -> dict[str, Any]:
     """Run zero-shot CLAP evaluation over an FSD50K pilot manifest CSV.
 
-    Computes Top-1 and Top-5 category accuracy over ``labeled_count``
-    (successfully processed clips with a non-empty ground-truth category),
-    while tracking all processed clips in ``evaluated_count``,
-    ``prediction_distribution``, and per-file timing.
+    Computes Top-1, Top-5, and configurable Recall@K category accuracy over
+    ``labeled_count`` (successfully processed clips with a non-empty
+    ground-truth category), while tracking all processed clips in
+    ``evaluated_count``, ``prediction_distribution``, and per-file timing.
 
     Timing semantics:
         - ``avg_inference_time_sec`` averages per-file ``predict_from_file()``
@@ -354,6 +368,8 @@ def evaluate_pilot_manifest(
     if limit is not None:
         rows = rows[:limit]
 
+    validated_recall_ks = _validate_recall_ks(recall_ks)
+
     eval_t0 = time.perf_counter()
     predictor.prepare_text_embeddings()
 
@@ -362,6 +378,7 @@ def evaluate_pilot_manifest(
     misclassified_samples: list[dict[str, Any]] = []
     top1_matches = 0
     top5_matches = 0
+    recall_hits: dict[int, int] = {k: 0 for k in validated_recall_ks}
     per_cat_totals: Counter[str] = Counter()
     per_cat_correct: Counter[str] = Counter()
     prediction_distribution: Counter[str] = Counter()
@@ -403,6 +420,12 @@ def evaluate_pilot_manifest(
             top5_matches += 1
 
         if target_category:
+            ranked_categories = [c["category"] for c in result.category_ranking]
+            for k in validated_recall_ks:
+                if target_category in ranked_categories[:k]:
+                    recall_hits[k] += 1
+
+        if target_category:
             per_cat_totals[target_category] += 1
             if is_top1:
                 per_cat_correct[target_category] += 1
@@ -427,6 +450,10 @@ def evaluate_pilot_manifest(
     labeled_count = sum(per_cat_totals.values())
     top1_acc = top1_matches / labeled_count if labeled_count > 0 else 0.0
     top5_acc = top5_matches / labeled_count if labeled_count > 0 else 0.0
+    recall_at_k = {
+        f"R@{k}": (recall_hits[k] / labeled_count if labeled_count > 0 else 0.0)
+        for k in validated_recall_ks
+    }
     avg_infer_time = float(np.mean(inference_times)) if inference_times else 0.0
 
     per_category_accuracy = {
@@ -454,6 +481,8 @@ def evaluate_pilot_manifest(
         "top_1_accuracy": top1_acc,
         "top_5_matches": top5_matches,
         "top_5_accuracy": top5_acc,
+        "recall_ks": validated_recall_ks,
+        "recall_at_k": recall_at_k,
         "per_category_accuracy": per_category_accuracy,
         "confusion_matrix": confusion_matrix,
         "prediction_distribution": dict(prediction_distribution),

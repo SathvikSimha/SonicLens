@@ -130,6 +130,24 @@ class TestFOAFeatures(unittest.TestCase):
         with self.assertRaises(ValueError):
             FOAConfig(win_length=2048, n_fft=1024)
 
+    def test_package_exports_foa_public_api(self) -> None:
+        import src.audio_processing as audio_pkg
+
+        for name in (
+            "FOA_CHANNEL_ORDER",
+            "OUTPUT_CHANNEL_NAMES",
+            "FOAConfig",
+            "validate_foa_audio",
+            "compute_foa_stft",
+            "compute_foa_log_mel",
+            "compute_foa_intensity_vectors",
+            "extract_foa_features",
+        ):
+            self.assertTrue(hasattr(audio_pkg, name), f"Missing export: {name}")
+            self.assertIn(name, audio_pkg.__all__)
+        self.assertIs(audio_pkg.extract_foa_features, extract_foa_features)
+        self.assertIs(audio_pkg.FOAConfig, FOAConfig)
+
 
 if __name__ == "__main__":
     unittest.main()

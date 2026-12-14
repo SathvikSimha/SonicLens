@@ -537,6 +537,110 @@ class TestCLAPInference(unittest.TestCase):
             )
             self.assertEqual(sum(summary["prediction_distribution"].values()), 2)
 
+    def test_evaluate_configurable_recall_at_k_and_edge_cases(self) -> None:
+        import json
+        import soundfile as sf
+
+        backend = MockCLAPBackend(embedding_dim=8)
+        encoder = CLAPEncoder(model=CLAPModelWrapper(backend=backend))
+
+        # Build deterministic prompts & text embeddings so category ranks are
+        # strictly ordered on np.zeros (audio embedding [1, 0, 0, ...]):
+        # Rank 1: Human Distress (sim=1.0)
+        # Rank 2: Emergency Signals (sim=0.8)
+        # Rank 3: Weather Events (sim=0.5)
+        # Rank 4: Water-related Events (sim=0.2)
+        # Rank 5: Rescue and Machinery (sim=0.0)
+        # Rank 6: Explosions and Impacts (sim=-0.5)
+        ordered_specs = [
+            ("Human Distress", [1.0, 0.0]),
+            ("Emergency Signals", [0.8, 0.6]),
+            ("Weather Events", [0.5, 0.8660254]),
+            ("Water-related Events", [0.2, 0.9797959]),
+            ("Rescue and Machinery", [0.0, 1.0]),
+            ("Explosions and Impacts", [-0.5, 0.8660254]),
+        ]
+        prompts = [
+            PromptEntry(category=cat, description=f"prompt {cat}", is_disaster=True)
+            for cat, _ in ordered_specs
+        ]
+        text_embs = np.zeros((len(ordered_specs), 8), dtype=np.float32)
+        for idx, (_, (x0, x1)) in enumerate(ordered_specs):
+            text_embs[idx, 0] = x0
+            text_embs[idx, 1] = x1
+
+        predictor = CLAPPredictor(
+            encoder=encoder, prompts=prompts, text_embeddings=text_embs
+        )
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            audio_dir = root / "audio"
+            audio_dir.mkdir()
+            for cid in ("301", "302", "303", "304"):
+                sf.write(audio_dir / f"{cid}.wav", np.zeros(4800, dtype=np.float32), 48000)
+
+            manifest_path = root / "recall_manifest.csv"
+            with manifest_path.open("w", encoding="utf-8", newline="") as f:
+                writer = csv.DictWriter(
+                    f, fieldnames=["clip_id", "primary_candidate_category"]
+                )
+                writer.writeheader()
+                # Rank 1 hit, Rank 2 hit, Rank 4 hit (missed at K=1,2,3), Rank 6 hit (missed at K=1..5)
+                writer.writerow({"clip_id": "301", "primary_candidate_category": "Human Distress"})
+                writer.writerow({"clip_id": "302", "primary_candidate_category": "Emergency Signals"})
+                writer.writerow({"clip_id": "303", "primary_candidate_category": "Water-related Events"})
+                writer.writerow({"clip_id": "304", "primary_candidate_category": "Explosions and Impacts"})
+
+            out_json = root / "recall_summary.json"
+            summary = evaluate_pilot_manifest(
+                manifest_path=manifest_path,
+                audio_dir=audio_dir,
+                predictor=predictor,
+                recall_ks=(5, 1, 2, 10, 2),
+                output_summary_json=out_json,
+            )
+            self.assertEqual(summary["recall_ks"], [1, 2, 5, 10])
+            self.assertAlmostEqual(summary["recall_at_k"]["R@1"], 0.25, places=5)
+            self.assertAlmostEqual(summary["recall_at_k"]["R@2"], 0.50, places=5)
+            self.assertAlmostEqual(summary["recall_at_k"]["R@5"], 0.75, places=5)
+            self.assertAlmostEqual(summary["recall_at_k"]["R@10"], 1.00, places=5)
+            self.assertAlmostEqual(summary["top_1_accuracy"], 0.25, places=5)
+            self.assertAlmostEqual(summary["top_5_accuracy"], 0.75, places=5)
+            self.assertIn("Human Distress", summary["per_category_accuracy"])
+
+            persisted = json.loads(out_json.read_text(encoding="utf-8"))
+            self.assertEqual(persisted["recall_ks"], [1, 2, 5, 10])
+            self.assertEqual(persisted["recall_at_k"], summary["recall_at_k"])
+
+            # Edge case: zero labeled clips returns 0.0 for all Recall@K without error.
+            unlabeled_manifest = root / "unlabeled.csv"
+            with unlabeled_manifest.open("w", encoding="utf-8", newline="") as f:
+                writer = csv.DictWriter(
+                    f, fieldnames=["clip_id", "primary_candidate_category"]
+                )
+                writer.writeheader()
+                writer.writerow({"clip_id": "301", "primary_candidate_category": ""})
+
+            zero_summary = evaluate_pilot_manifest(
+                manifest_path=unlabeled_manifest,
+                audio_dir=audio_dir,
+                predictor=predictor,
+                recall_ks=(1, 3),
+            )
+            self.assertEqual(zero_summary["labeled_count"], 0)
+            self.assertEqual(zero_summary["recall_at_k"], {"R@1": 0.0, "R@3": 0.0})
+
+            # Edge case: invalid recall_ks rejected cleanly.
+            for bad_ks in ((), (0,), (-1, 3), (True,)):
+                with self.assertRaises(ValueError):
+                    evaluate_pilot_manifest(
+                        manifest_path=manifest_path,
+                        audio_dir=audio_dir,
+                        predictor=predictor,
+                        recall_ks=bad_ks,
+                    )
+
 
 if __name__ == "__main__":
     unittest.main()

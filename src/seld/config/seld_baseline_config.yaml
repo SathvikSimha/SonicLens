@@ -13,7 +13,7 @@ project:
 dataset:
   name: "STARSS23"
   zenodo_record: "https://zenodo.org/records/7880637"
-  dataset_dir: "datasets/starss23"
+  dataset_dir: "data/raw/starss23"
   feat_label_dir: "data/interim/seld_features"
   audio_format: "foa"          # "foa" (recommended initial) or "mic"
   sample_rate_hz: 24000        # STARSS23 native sample rate (24 kHz)
