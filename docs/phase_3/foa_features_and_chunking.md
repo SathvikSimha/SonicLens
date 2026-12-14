@@ -17,11 +17,8 @@ For dataset-wide validation (`168/168` pairs, `0` processing failures, and `fold
 
 ---
 
-## 2. Pending / Incomplete Work
+## 2. Phase 3 SELD Interface, DataLoader & Evaluation Status
 
-The following components are **not** implemented yet and remain pending coordination with Member 3 (SELD model development):
-- PyTorch `torch.utils.data.Dataset` and train/validation `DataLoader` wrappers.
-- Dense Multi-ACCDOA target generation.
-- Final SELD model input tensor layout and train/validation/test split policy.
-- CRNN, Transformer, or Conformer SELD model training and evaluation.
-- Final CLAP–SELD fusion and complete Phase 3 sign-off.
+- **Interface & Evaluation Plan:** Documented in [seld_interface_and_evaluation_plan.md](seld_interface_and_evaluation_plan.md) (`(B, 7, T_feat, 64)` input, `(B, T_label, 3, 3, 13)` Multi-ACCDOA target, `5.0 s` chunks, room-disjoint train/val/test split policy, and DCASE 2023 SELD metrics).
+- **Implemented in `src/seld/`:** Multi-ACCDOA target generation/decoding (`targets.py`), room-disjoint split policy (`splits.py`), feature normalization (`utils.py`), chunk stitching & DCASE SELD evaluation (`evaluation.py`), and PyTorch `STARSS23ChunkDataset` (`dataset.py`).
+- **Remaining:** CRNN, Transformer, and Conformer model training (`models/`, `losses.py`) and final CLAP–SELD fusion.

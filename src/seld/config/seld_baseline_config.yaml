@@ -7,13 +7,13 @@
 
 project:
   name: "SonicLens"
-  phase: 2
+  phase: 3
   baseline_reference: "https://github.com/sharathadavanne/seld-dcase2023"
 
 dataset:
   name: "STARSS23"
   zenodo_record: "https://zenodo.org/records/7880637"
-  dataset_dir: "data/raw/starss23"
+  dataset_dir: "datasets/starss23"
   feat_label_dir: "data/interim/seld_features"
   audio_format: "foa"          # "foa" (recommended initial) or "mic"
   sample_rate_hz: 24000        # STARSS23 native sample rate (24 kHz)
@@ -21,7 +21,10 @@ dataset:
   label_hop_len_s: 0.1         # 100 ms annotation frame resolution
   num_classes: 13              # STARSS23 target sound event classes
   splits:
-    train:
+    manifest_path: "outputs/starss23_splits.json"
+    val_ratio: 0.2             # Room-disjoint validation fraction carved from dev-train-*
+    seed: 42
+    train_sources:
       - "dev-train-sony"
       - "dev-train-tau"
     test:
@@ -34,14 +37,29 @@ features:
   nb_mel_bins: 64              # 64 Mel bands
   foa_features: "logmel_iv"    # 4 log-Mel channels + 3 Intensity Vector channels = 7 channels
   mic_features: "logmel_salsa_lite"  # Alternative for MIC format
+  input_layout: "(B, 7, T_feat, 64)"
+  stats_path: "outputs/seld_feature_stats.npz"
+
+chunking:
+  chunk_duration_s: 5.0        # 50 label frames (100 ms) / 250 feature frames (20 ms)
+  chunk_label_frames: 50
+  train_stride_label_frames: 25  # 2.5 s stride (50% overlap)
+  eval_stride_label_frames: 50   # 5.0 s stride (non-overlapping)
+  pad_last: true
 
 model:
   architecture: "SELDnet-CRNN"
   output_representation: "multi_accdoa"  # Multi-ACCDOA (3 tracks per class, ADPIT)
+  target_layout: "(B, T_label, 3, 3, 13)"
   nb_cnn2d_filt: 64
   rnn_size: 128
   nb_heads: 8                  # Multi-Head Self-Attention heads in baseline
   max_polyphony: 3             # Up to 3 overlapping tracks per class in Multi-ACCDOA
+
+evaluation:
+  activity_threshold: 0.5
+  doa_threshold_deg: 20.0
+  prediction_csv_format: "[frame_number], [active_class_index], [azimuth], [elevation]"
 
 classes:
   0: "Female speech, woman speaking"
