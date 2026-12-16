@@ -1,7 +1,7 @@
 {
-  "dataset_dir": "data\\raw\\starss23",
-  "audio_root": "data\\raw\\starss23\\foa_dev\\foa_dev",
-  "meta_root": "data\\raw\\starss23\\metadata_dev\\metadata_dev",
+  "dataset_dir": "datasets\\starss23",
+  "audio_root": "datasets\\starss23\\foa_dev",
+  "meta_root": "datasets\\starss23\\metadata_dev",
   "feature_hop_sec": 0.02,
   "frames_per_annotation": 5,
   "discovered_audio_files": 168,
@@ -204,6 +204,6 @@
       "total_dropped_annotations": 6
     }
   },
-  "elapsed_sec": 848.564,
+  "elapsed_sec": 239.114,
   "status": "PASSED"
 }

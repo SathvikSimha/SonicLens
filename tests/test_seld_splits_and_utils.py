@@ -53,6 +53,13 @@ class TestSeldSplitsAndUtils(unittest.TestCase):
             loaded = FeatureStandardizer.load(p)
             np.testing.assert_allclose(loaded.transform(x1), scaler.transform(x1), atol=1e-6)
 
+        # Verify layout="cft" (7, 64, T) with variable T lengths matches extract_foa_features()
+        cft1 = rng.normal(size=(7, 64, 120)).astype(np.float32)
+        cft2 = rng.normal(size=(7, 64, 200)).astype(np.float32)
+        scaler_cft = FeatureStandardizer().fit([cft1, cft2], layout="cft")
+        self.assertEqual(scaler_cft.mean.shape, (7, 1, 64))
+        self.assertEqual(scaler_cft.std.shape, (7, 1, 64))
+
     def test_constant_features_zero_std_is_finite(self) -> None:
         const_feat = np.full((7, 40, 64), 3.5, dtype=np.float32)
         scaler = FeatureStandardizer().fit([const_feat])

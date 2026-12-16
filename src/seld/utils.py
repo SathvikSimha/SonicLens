@@ -24,13 +24,29 @@ class FeatureStandardizer:
         self.eps = float(eps)
         self.split_fingerprint = split_fingerprint
 
-    def fit(self, feature_tensors: Iterable[np.ndarray], time_major: bool = False) -> "FeatureStandardizer":
+    def _to_ctf(self, arr: np.ndarray, time_major: bool = False, layout: str | None = None) -> np.ndarray:
+        effective = layout or ("tcf" if time_major else "ctf")
+        if effective == "ctf":
+            return arr
+        if effective == "tcf":
+            return np.transpose(arr, (1, 0, 2))
+        if effective == "cft":
+            return np.transpose(arr, (0, 2, 1))
+        raise ValueError(f"Unsupported feature layout '{effective}'; expected 'ctf', 'tcf', or 'cft'.")
+
+    def fit(
+        self,
+        feature_tensors: Iterable[np.ndarray],
+        time_major: bool = False,
+        layout: str | None = None,
+    ) -> "FeatureStandardizer":
         """Compute per-channel, per-mel-bin mean and std from training feature arrays.
 
         Args:
-            feature_tensors: Iterable of arrays shaped ``(7, T, 64)`` (or ``(T, 7, 64)``
-                when ``time_major=True``).
-            time_major: Whether input arrays are ``(T, C, F)`` instead of ``(C, T, F)``.
+            feature_tensors: Iterable of 3D feature arrays.
+            time_major: If ``True`` (and ``layout`` is None), treats inputs as ``(T, C, F)``.
+            layout: Explicit input axis order: ``"ctf"`` ``(7, T, 64)``, ``"tcf"`` ``(T, 7, 64)``,
+                or ``"cft"`` ``(7, 64, T)`` (as returned by ``extract_foa_features``).
         """
         total_frames = 0
         sum_cf: np.ndarray | None = None
@@ -40,8 +56,7 @@ class FeatureStandardizer:
             x = np.asarray(arr, dtype=np.float64)
             if x.ndim != 3:
                 raise ValueError(f"Expected 3D feature array, got shape {x.shape}.")
-            if time_major:
-                x = np.transpose(x, (1, 0, 2))  # (C, T, F)
+            x = self._to_ctf(x, time_major=time_major, layout=layout)  # (C, T, F)
             c, t, f = x.shape
             if sum_cf is None:
                 sum_cf = np.zeros((c, f), dtype=np.float64)

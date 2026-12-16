@@ -128,9 +128,10 @@ datasets/starss23/metadata_dev/
 datasets/starss23/metadata_eval/
 datasets/starss23/video_dev/
 
-# ---------- SELD Evaluation Outputs ----------
+# ---------- SELD Evaluation & Training Outputs ----------
 outputs/seld_eval/
 outputs/seld_predictions/
+outputs/seld_training/
 
 # ---------- Frontend Node Dependencies & Build ----------
 frontend/node_modules/
